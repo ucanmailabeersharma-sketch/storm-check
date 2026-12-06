@@ -1,0 +1,18 @@
+# macOS and editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Secrets (this project needs none; keep them out of the repo anyway)
+.env
+.env.*
+
+# Exported data files can hold real people's details: never commit them
+storm-check-*.json
+
+# Local Claude Code files (settings, write tracking): not part of the app
+.claude/
+
+# Node (in case packages are ever added)
+node_modules/
