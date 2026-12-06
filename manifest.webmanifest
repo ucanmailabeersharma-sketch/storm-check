@@ -1,0 +1,18 @@
+{
+  "name": "Storm Check",
+  "short_name": "Storm Check",
+  "description": "An offline check-in board for volunteers who look after seniors during a winter storm or power outage.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef3f6",
+  "theme_color": "#172433",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
