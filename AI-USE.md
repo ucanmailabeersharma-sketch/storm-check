@@ -18,6 +18,7 @@ Hackstead: Winterfest allows AI tools, but "the project has to be yours", and th
 | 2026-12-06 | Redesign of `styles.css` at Abeer's request ("use different fonts and no gradients, make it look better"): new palette, serif + Avenir Next fonts, the tally strip, the hidden-button fix; icon and theme colors updated | Claude |
 | 2026-12-06 | Display modes and animations at Abeer's request ("animations for switching pages, different modes, clean nice UI"): Auto / Light / Dark theme with a night palette, contrast checks, the sliding tab bar, panel slide, card re-sort (FLIP), counter tick, reduced-motion support, spacing tidy-up; new tests `tests/theme-test.js` and `tests/contrast.js`; LEARN.md section | Claude |
 | 2026-12-06 | At Abeer's request, created the public GitHub repo on his account and uploaded the files through GitHub's web editor; the live site is on GitHub Pages | Claude |
+| 2026-12-06 | At Abeer's request, filled in the Devpost draft (name, tagline, description, tags, links) and wrote the description in his voice | Claude |
 | 2026-12-06 | Checked that the three Winter prep links open (Ready.gov winter weather, Ready.gov power outages, weather.gov winter safety) | Claude |
 
 ## What Abeer decided and did
@@ -30,7 +31,7 @@ Hackstead: Winterfest allows AI tools, but "the project has to be yours", and th
 | (to do) | Review the code and LEARN.md until he can explain every part |
 | (to do) | Test it on his phone, including offline (airplane mode) |
 | (to do) | Record the 3–5 minute demo video in his own words |
-| (to do) | Write the Devpost description and submit |
+| (to do) | Add the video link, tick the rules box and submit on Devpost |
 
 ## Code Abeer wrote himself
 
