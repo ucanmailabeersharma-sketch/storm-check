@@ -22,6 +22,7 @@ Hackstead: Winterfest allows AI tools, but "the project has to be yours", and th
 | 2026-12-06 | At Abeer's request, wrote the demo video's shot list and captions (captions.srt and a caption bar page); Abeer records the screen himself | Claude |
 | 2026-12-06 | At Abeer's request, made the demo video storm-check-demo.mp4 (3:19): screenshots of the live app taken in Claude's browser, captions burned in with ffmpeg | Claude |
 | 2026-12-17 | Second redesign, after Abeer said the apps looked like generic AI-made apps: the street of houses with windows that light up, one open row at a time, moving on to the next person, Undo, tabs at the bottom on phones, new colors, lettering and icon; 9 new tests; README, LEARN.md and SPEC updated | Claude |
+| 2026-12-19 | Wrote the "Why this exists" section in the Winter prep tab and the Devpost description, and uploaded the new version to GitHub after Abeer signed in | Claude |
 | 2026-12-17 | Rebuilt the demo video (3:22) with screenshots of the new design and new captions, and updated the submission draft | Claude |
 | 2026-12-06 | Checked that the three Winter prep links open (Ready.gov winter weather, Ready.gov power outages, weather.gov winter safety) | Claude |
 
@@ -40,8 +41,8 @@ Hackstead: Winterfest allows AI tools, but "the project has to be yours", and th
 
 ## Code Abeer wrote himself
 
-None yet (as of 2026-12-17). Add anything he writes or changes here, with the date.
+None (as of 2026-12-19). Add anything he writes or changes here, with the date.
 
-## Sentence for the Devpost description (edit before submitting)
+## Sentence for the Devpost description
 
-> I used Claude Code (Anthropic's AI coding agent) to write the code, tests and docs. I chose the problem from my nonprofit, Forsyth Connect, approved the plan, and directed the design. [Add only what is true: that you tested it on your phone, and what you changed or wrote yourself.]
+> I used Claude Code, Anthropic's AI coding agent. It suggested the idea and wrote the code, tests, docs, demo video and this description. I approved the idea, decided which designs were good enough, and asked for two redesigns. I did not write any of the code by hand.
