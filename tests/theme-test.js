@@ -35,26 +35,27 @@ function mediaBlock(opening) {
 test("dark palette: the night colors from the design", () => {
   const dark = C.readPalettes(css).dark;
   const expected = {
-    "--frost": "#0e1620", // page background
-    "--snow": "#16212d", // cards
-    "--sleet": "#2a3a4a", // lines
-    "--ink": "#e7edf2", // text
-    "--ink-soft": "#a7b6c4", // secondary text
-    "--header": "#0a1118",
-    "--lantern": "#f2b33d", // the accent stays the same
-    "--on-lantern": "#172433", // dark text on lantern buttons
-    "--help": "#ff8a80",
-    "--help-bg": "#3a1714",
-    "--noanswer": "#ffb560",
-    "--noanswer-bg": "#33230d",
-    "--supplies": "#e6cf5c",
-    "--supplies-bg": "#2e2a0d",
-    "--unchecked": "#a7b6c4",
-    "--unchecked-bg": "#1f2c39",
-    "--safe": "#6fcf8a",
-    "--safe-bg": "#12301c",
-    "--alarm": "#c62828", // the 911 banner stays a strong red
-    "--on-alarm": "#ffffff",
+    "--frost": "#111c28", // page background
+    "--snow": "#1b2a3a", // the open row, inputs, tab bar
+    "--sleet": "#30455a", // lines
+    "--ink": "#e8eef3", // text
+    "--ink-soft": "#a9bac9", // secondary text
+    "--header": "#1a314b", // the sky
+    "--wall": "#09131f", // houses
+    "--cap": "#c3d3e1", // snow
+    "--action": "#a9cdf0", // main buttons
+    "--on-action": "#0e1a26",
+    "--help": "#ff8a7e",
+    "--help-bg": "#40201f",
+    "--noanswer": "#cfaef5",
+    "--noanswer-bg": "#2f2542",
+    "--supplies": "#6fd3d3",
+    "--supplies-bg": "#143638",
+    "--unchecked": "#40566c",
+    "--unchecked-bg": "#223446",
+    "--safe-bg": "#3b3315",
+    "--alarm": "#c62828", // the 911 reminder stays a strong red
+    "--safe": "#ffcb3d", // a lit window is the same yellow in both themes
   };
   for (const [name, value] of Object.entries(expected)) assert.equal(dark[name], value, name);
 });
@@ -108,6 +109,15 @@ test("no file uses a gradient or a box-shadow", () => {
   }
 });
 
+test("yellow means safe and nothing else", () => {
+  // Every rule that uses a yellow must be about a safe person. The focus ring on the
+  // dark sky is the one exception: it has to be seen against navy.
+  const rules = [...cssNoComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const yellow = rules.filter((m) => /var\(--(lit-)?safe\)/.test(m[2].replace(/--focus:[^;]+;/g, "")));
+  assert.ok(yellow.length >= 3);
+  for (const m of yellow) assert.match(m[1], /safe/, m[1].trim());
+});
+
 // ---------- motion ----------
 
 test("reduced motion: CSS turns every transition and animation off", () => {
@@ -123,13 +133,13 @@ test("theme change fades only background and text color, over 150 ms, on the mai
   assert.ok(theme, "a 150ms background-color transition exists");
   assert.match(theme[2], /transition:\s*background-color 150ms ease-out, color 150ms ease-out;/);
   const selectors = theme[1].split(",").map((s) => s.trim());
-  assert.deepEqual(selectors, ["body", ".app-header", ".tabs", ".panel", ".counters", ".card", ".empty"]);
+  assert.deepEqual(selectors, ["body", ".app-header", ".street", ".tabs", ".card"]);
 });
 
-test("tab bar: one 4px lantern bar slid with transform over 250 ms; tabs have no own underline", () => {
+test("tab bar: one 4px bar slid with transform over 250 ms; tabs have no own underline", () => {
   const bar = cssNoComments.match(/\.tab-indicator\s*\{([^}]*)\}/)[1];
   assert.match(bar, /height:\s*4px/);
-  assert.match(bar, /background:\s*var\(--lantern\)/);
+  assert.match(bar, /background:\s*var\(--action\)/);
   assert.match(bar, /transition:\s*transform 250ms ease-out/);
   const tab = cssNoComments.match(/\n\.tab\s*\{([^}]*)\}/)[1];
   assert.doesNotMatch(tab, /border-bottom/);

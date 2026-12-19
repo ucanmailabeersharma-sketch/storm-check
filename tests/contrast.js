@@ -16,46 +16,48 @@ const CSS_FILE = path.join(__dirname, "..", "styles.css");
 
 // Every text/background pair the page really uses, by CSS variable name.
 const PAIRS = [
-  { use: "Body text on the page", fg: "--ink", bg: "--frost", min: 4.5 },
-  { use: "Text on cards and panels", fg: "--ink", bg: "--snow", min: 4.5 },
-  { use: "Secondary text on the page (round info)", fg: "--ink-soft", bg: "--frost", min: 4.5 },
-  { use: "Secondary text on cards, tabs, counter labels", fg: "--ink-soft", bg: "--snow", min: 4.5 },
-  { use: "Header title", fg: "--header-text", bg: "--header", min: 4.5 },
-  { use: "Header tagline and privacy line", fg: "--header-soft", bg: "--header", min: 4.5 },
-  { use: "Header offline line", fg: "--header-faint", bg: "--header", min: 4.5 },
-  { use: "Chosen theme / Larger text on", fg: "--header", bg: "--header-text", min: 4.5 },
-  { use: "Lantern buttons (Start round, Add, Copy)", fg: "--on-lantern", bg: "--lantern", min: 4.5 },
-  { use: "Call button", fg: "--snow", bg: "--ink", min: 4.5 },
-  { use: "911 banner", fg: "--on-alarm", bg: "--alarm", min: 4.5 },
+  { use: "Text on the page", fg: "--ink", bg: "--frost", min: 4.5 },
+  { use: "Text on the open row and inputs", fg: "--ink", bg: "--snow", min: 4.5 },
+  { use: "Secondary text on the page", fg: "--ink-soft", bg: "--frost", min: 4.5 },
+  { use: "Secondary text on the open row and tab bar", fg: "--ink-soft", bg: "--snow", min: 4.5 },
+  { use: "Headline and title on the sky", fg: "--header-text", bg: "--header", min: 4.5 },
+  { use: "Round info and offline line on the sky", fg: "--header-soft", bg: "--header", min: 4.5 },
+  { use: "Start check-in round button", fg: "--wall", bg: "--cap", min: 4.5 },
+  { use: "Main buttons and the open Call button", fg: "--on-action", bg: "--action", min: 4.5 },
+  { use: "Closed Call button on the page", fg: "--action", bg: "--frost", min: 4.5 },
+  { use: "Closed Call button on an overdue row", fg: "--action", bg: "--noanswer-bg", min: 4.5 },
+  { use: "911 reminder", fg: "--on-alarm", bg: "--alarm", min: 4.5 },
   { use: "Placeholder text in inputs", fg: "--placeholder", bg: "--snow", min: 4.5 },
-  { use: "Help now: counter, button, Delete, errors", fg: "--help", bg: "--snow", min: 4.5 },
-  { use: "No answer: counter and button", fg: "--noanswer", bg: "--snow", min: 4.5 },
-  { use: "Supplies: counter and button", fg: "--supplies", bg: "--snow", min: 4.5 },
-  { use: "Not checked: counter", fg: "--unchecked", bg: "--snow", min: 4.5 },
-  { use: "Safe: counter and button", fg: "--safe", bg: "--snow", min: 4.5 },
-  { use: "Badge: Needs help now", fg: "--help", bg: "--help-bg", min: 4.5 },
-  { use: "Badge: No answer (and overdue note)", fg: "--noanswer", bg: "--noanswer-bg", min: 4.5 },
-  { use: "Badge: Needs supplies", fg: "--supplies", bg: "--supplies-bg", min: 4.5 },
-  { use: "Badge: Not yet checked", fg: "--unchecked", bg: "--unchecked-bg", min: 4.5 },
-  { use: "Badge: Safe", fg: "--safe", bg: "--safe-bg", min: 4.5 },
-  { use: "Chosen status button: Needs help now", fg: "--on-status", bg: "--help", min: 4.5 },
-  { use: "Chosen status button: No answer", fg: "--on-status", bg: "--noanswer", min: 4.5 },
-  { use: "Chosen status button: Needs supplies", fg: "--on-status", bg: "--supplies", min: 4.5 },
-  { use: "Chosen status button: Safe", fg: "--on-status", bg: "--safe", min: 4.5 },
+  { use: "Form errors", fg: "--help", bg: "--frost", min: 4.5 },
+  { use: "Delete button", fg: "--help", bg: "--snow", min: 4.5 },
+  { use: "Chosen status: Needs help now", fg: "--on-status", bg: "--help", min: 4.5 },
+  { use: "Chosen status: No answer", fg: "--on-status", bg: "--noanswer", min: 4.5 },
+  { use: "Chosen status: Needs supplies", fg: "--on-status", bg: "--supplies", min: 4.5 },
+  { use: "Chosen status: Safe", fg: "--on-safe", bg: "--safe", min: 4.5 },
   { use: "Notice bar text", fg: "--ink", bg: "--help-bg", min: 4.5 },
-  { use: "Overdue card text", fg: "--ink", bg: "--noanswer-bg", min: 4.5 },
-  { use: "Overdue card secondary text", fg: "--ink-soft", bg: "--noanswer-bg", min: 4.5 },
+  { use: "Overdue row text", fg: "--ink", bg: "--noanswer-bg", min: 4.5 },
+  { use: "Overdue row secondary text", fg: "--ink-soft", bg: "--noanswer-bg", min: 4.5 },
+  { use: "No answer for 42 minutes", fg: "--noanswer", bg: "--noanswer-bg", min: 4.5 },
   { use: "Focus ring on the page (ui)", fg: "--focus", bg: "--frost", min: 3 },
-  { use: "Focus ring on cards (ui)", fg: "--focus", bg: "--snow", min: 3 },
-  { use: "Focus ring on an overdue card (ui)", fg: "--focus", bg: "--noanswer-bg", min: 3 },
+  { use: "Focus ring on the open row (ui)", fg: "--focus", bg: "--snow", min: 3 },
+  { use: "Focus ring on an overdue row (ui)", fg: "--focus", bg: "--noanswer-bg", min: 3 },
   { use: "Focus ring on the notice bar (ui)", fg: "--focus", bg: "--help-bg", min: 3 },
-  { use: "Focus ring in the header (ui)", fg: "--lantern", bg: "--header", min: 3 },
+  { use: "Focus ring on the sky (ui)", fg: "--lit-safe", bg: "--header", min: 3 },
   { use: "Input borders (ui)", fg: "--field-line", bg: "--snow", min: 3 },
+  { use: "Tab bar marker (ui)", fg: "--action", bg: "--snow", min: 3 },
+  { use: "Dark window: bars (ui)", fg: "--pane", bg: "--unchecked", min: 3 },
+  { use: "Street: lit window on a house (ui)", fg: "--lit-safe", bg: "--wall", min: 3 },
+  { use: "Street: help window on a house (ui)", fg: "--lit-help", bg: "--wall", min: 3 },
+  { use: "Street: no-answer window on a house (ui)", fg: "--lit-noanswer", bg: "--wall", min: 3 },
+  { use: "Street: supplies window on a house (ui)", fg: "--lit-supplies", bg: "--wall", min: 3 },
+  { use: "Street: sign on the help window (ui)", fg: "--lit-sign", bg: "--lit-help", min: 3 },
+  { use: "Street: sign on the no-answer window (ui)", fg: "--lit-sign", bg: "--lit-noanswer", min: 3 },
+  { use: "Street: sign on the supplies window (ui)", fg: "--lit-sign", bg: "--lit-supplies", min: 3 },
 ];
 
-// Shown in the table for information only, not required to pass.
-// The selected tab is also marked by darker text, so the bar is not the only sign.
-const INFO_PAIRS = [{ use: "Amber tab bar on the tab strip (info)", fg: "--lantern", bg: "--snow", min: 0 }];
+// Shown in the table for information only, not required to pass. A dark window is
+// meant to be dim, and the same fact is written in the list and in the house's label.
+const INFO_PAIRS = [{ use: "Street: bars of a dark window (info)", fg: "--lit-pane", bg: "--lit-unchecked", min: 0 }];
 
 function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -79,7 +81,7 @@ function paletteBlocks(cssText) {
 }
 
 // The light palette, and the dark palette (light values with the dark ones on top).
-// var(--other) inside a value is looked up, so --focus: var(--lantern) becomes #f2b33d.
+// var(--other) inside a value is looked up, so the checker always compares real colors.
 function readPalettes(cssText) {
   const blocks = paletteBlocks(cssText);
   const light = readVariables(blocks.light);

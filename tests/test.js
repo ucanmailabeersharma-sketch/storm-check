@@ -368,6 +368,42 @@ test("nextThemeChoice: arrow keys step through Auto, Light, Dark and wrap around
   assert.equal(L.nextThemeChoice("auto", "Tab"), null, "Tab still leaves the group");
 });
 
+test("nextToCheck: the first unchecked person A to Z, or null when everyone is checked", () => {
+  const round = "2026-12-06T18:00:00.000Z";
+  const person = (id, name, status, checkedAt) => ({ id, name, status, checkedAt });
+  const after = "2026-12-06T18:10:00.000Z";
+  const before = "2026-12-06T12:00:00.000Z";
+  const people = [person("z", "Zoe", "unchecked", null), person("b", "Ben", "safe", before), person("a", "Ann", "help", after)];
+  assert.equal(L.nextToCheck(people, round), "b", "Ben was safe in an EARLIER round, so he is next");
+  assert.equal(L.nextToCheck([people[2]], round), null);
+  assert.equal(L.nextToCheck([], round), null);
+});
+
+test("boardHeadline: help first, then who is left, then no answer, then supplies, then all safe", () => {
+  const at = "2026-12-06T18:10:00.000Z";
+  const list = (...statuses) =>
+    statuses.map((status, i) => ({ id: String(i), name: "Person " + i, status, checkedAt: status === "unchecked" ? null : at }));
+  const line = (...statuses) => L.boardHeadline(list(...statuses), "2026-12-06T18:00:00.000Z");
+  assert.equal(line(), "Check on every senior when the power goes out.");
+  assert.equal(line("unchecked"), "1 person to check on");
+  assert.equal(line("unchecked", "unchecked"), "2 people to check on");
+  assert.equal(line("unchecked", "safe", "noanswer"), "1 person left to check");
+  assert.equal(line("unchecked", "help"), "Person 1 needs help now");
+  assert.equal(line("help", "help", "unchecked"), "2 people need help now");
+  assert.equal(line("safe", "noanswer", "supplies"), "Person 1 hasn't answered");
+  assert.equal(line("noanswer", "noanswer"), "2 people haven't answered");
+  assert.equal(line("safe", "supplies"), "Person 1 needs supplies");
+  assert.equal(line("safe", "safe"), "Everyone is safe");
+});
+
+test("initials: first and last name, one name, extra spaces, accents, nothing", () => {
+  assert.equal(L.initials("Margaret Hollis"), "MH");
+  assert.equal(L.initials("Mary Ann van Dyke"), "MD");
+  assert.equal(L.initials("  cher  "), "C");
+  assert.equal(L.initials("\u00e9lan vital"), "\u00c9V");
+  assert.equal(L.initials(""), "?");
+});
+
 test("slideOffset: a tab to the right slides in from the right, to the left from the left", () => {
   assert.equal(L.slideOffset(0, 2, 16), 16);
   assert.equal(L.slideOffset(3, 1, 16), -16);

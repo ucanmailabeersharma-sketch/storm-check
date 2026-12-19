@@ -149,7 +149,9 @@ class FakeElement {
     FakeElement.lastClicked = this;
     this.dispatch("click");
   }
-  focus() {}
+  focus() {
+    FakeElement.lastFocused = this;
+  }
   select() {}
   scrollIntoView() {}
   get elements() {
@@ -233,6 +235,7 @@ function openApp(storage, options) {
       if (opts.layout) giveLayout(node, animations);
       return node;
     },
+    createElementNS: (ns, tag) => document.createElement(tag), // for the house drawings
     querySelectorAll: (sel) => root.querySelectorAll(sel),
   };
   const window = {
@@ -307,7 +310,7 @@ test("tabs switch panels", () => {
   page.root.querySelector('[data-tab="people"]').click();
   assert.equal(page.byId("tab-people").hidden, false);
   assert.equal(page.byId("tab-checkin").hidden, true);
-  assert.equal(page.root.querySelector('[data-tab="people"]').getAttribute("aria-selected"), "true");
+  assert.equal(page.root.querySelector('[data-tab="people"]').getAttribute("aria-current"), "true");
 });
 
 test("demo data, a round, status taps, sorting, counters, 911 banner, call links, notes, summary", async () => {
@@ -472,6 +475,102 @@ test("a damaged save is kept aside and the app still opens", () => {
   assert.match(page.byId("board").textContent, /No people yet/);
 });
 
+// ---------- the street and the open row ----------
+
+const houses = (page) => page.byId("street").querySelectorAll("button").map((h) => h.getAttribute("aria-label"));
+const openRows = (page) => page.byId("board").querySelectorAll('[aria-expanded="true"]').map((t) => t.textContent);
+
+test("street: dark houses before anyone is added, then one labelled house per person that never moves", () => {
+  const page = openApp();
+  assert.equal(houses(page).length, 0);
+  assert.equal(page.byId("street").querySelectorAll(".mark-unchecked").length, 12);
+  assert.equal(page.byId("headline").textContent, "Check on every senior when the power goes out.");
+  assert.equal(page.byId("round-bar").hidden, true, "no round to start with an empty list");
+
+  page.byId("load-demo").click();
+  page.byId("start-round").click();
+  assert.equal(page.byId("headline").textContent, "8 people to check on");
+  const order = houses(page).map((label) => label.split(":")[0]);
+  tap(page, "Margaret Hollis", "Safe");
+  tap(page, "Walter Price", "Needs help now");
+  assert.equal(page.byId("headline").textContent, "Walter Price needs help now");
+  assert.deepEqual(houses(page).map((label) => label.split(":")[0]), order, "the houses stay in the same order");
+  assert.deepEqual(houses(page).slice(0, 3), [
+    "Margaret Hollis: Safe",
+    "Walter Price: Needs help now",
+    "Dorothy Kim: Not yet checked",
+  ]);
+  const uses = page.byId("street").children[0].querySelectorAll("use").map((u) => u.getAttribute("href"));
+  assert.deepEqual(uses, ["#house-1", "#window-safe"]);
+});
+
+test("every drawing the app asks for exists in index.html", () => {
+  const page = openApp();
+  page.byId("load-demo").click();
+  page.byId("start-round").click();
+  tap(page, "Ray Whitfield", "Safe");
+  tap(page, "Walter Price", "Needs help now");
+  tap(page, "Frank Delgado", "Needs supplies");
+  tap(page, "Dorothy Kim", "No answer");
+  const ids = new Set(page.root.querySelectorAll("symbol").map((s) => "#" + s.getAttribute("id")));
+  const used = new Set(page.root.querySelectorAll("use").map((u) => u.getAttribute("href")));
+  assert.equal(used.size, 9, "four houses and five windows");
+  for (const href of used) assert.ok(ids.has(href), href);
+});
+
+test("empty list: the two buttons add a person or load the demo list", () => {
+  const page = openApp();
+  page.byId("board").querySelector('[data-empty="add"]').click();
+  assert.equal(page.byId("tab-people").hidden, false);
+  assert.equal(FakeElement.lastFocused.getAttribute("name"), "name", "ready to type");
+  page.byId("board").querySelector('[data-empty="demo"]').click();
+  assert.equal(page.byId("people-count").textContent, "8 people");
+});
+
+test("rows: starting a round opens the first person; a status tap moves on to the next; help stays open", () => {
+  const page = openApp();
+  page.byId("load-demo").click();
+  assert.deepEqual(openRows(page), [], "all closed before a round");
+  page.byId("start-round").click();
+  assert.deepEqual(openRows(page), ["Dorothy Kim"]);
+
+  tap(page, "Dorothy Kim", "Safe");
+  assert.deepEqual(openRows(page), ["Evelyn Brooks"]);
+  assert.equal(FakeElement.lastFocused.textContent, "Evelyn Brooks", "the keyboard moves on too");
+
+  tap(page, "Evelyn Brooks", "Needs help now");
+  assert.deepEqual(openRows(page), ["Evelyn Brooks"], "their address and emergency contact stay on screen");
+
+  page.byId("street").querySelectorAll("button").find((h) => /^Ray Whitfield/.test(h.getAttribute("aria-label"))).click();
+  assert.deepEqual(openRows(page), ["Ray Whitfield"], "tapping a house opens that person");
+  card(page, "Ray Whitfield").querySelector(".row-toggle").click();
+  assert.deepEqual(openRows(page), [], "tapping an open row closes it");
+});
+
+test("undo: puts back the last status, keeps notes, and goes away after a new round", () => {
+  const page = openApp();
+  page.byId("load-demo").click();
+  page.byId("start-round").click();
+  assert.equal(page.byId("undo").hidden, true);
+  tap(page, "Gloria Chen", "Safe");
+  const notes = card(page, "Gloria Chen").querySelector("textarea");
+  notes.value = "Asked for batteries";
+  notes.dispatch("input");
+  assert.equal(page.byId("undo").hidden, false);
+  page.byId("undo").click();
+
+  const gloria = saved(page).people.find((p) => p.name === "Gloria Chen");
+  assert.equal(gloria.status, "unchecked");
+  assert.equal(gloria.checkedAt, null);
+  assert.equal(gloria.notes, "Asked for batteries");
+  assert.deepEqual(openRows(page), ["Gloria Chen"]);
+  assert.equal(page.byId("undo").hidden, true, "only the last tap can be undone");
+
+  tap(page, "Gloria Chen", "Safe");
+  page.byId("start-round").click();
+  assert.equal(page.byId("undo").hidden, true);
+});
+
 // ---------- nice-to-haves ----------
 
 test("no answer for more than 30 minutes is highlighted; under 30 is not", () => {
@@ -558,14 +657,14 @@ test("theme: Auto at first; Dark is applied, saved and remembered; Auto removes 
   const page = openApp();
   assert.equal(themeAttr(page), null, "Auto: no data-theme, CSS follows the phone");
   assert.deepEqual(checkedThemes(page), ["true", "false", "false"]);
-  assert.equal(themeColor(page), "#172433");
+  assert.equal(themeColor(page), "#27476a");
 
   option(page, "dark").click();
   assert.equal(themeAttr(page), "dark");
   assert.equal(page.store.get("storm-check-theme"), "dark");
   assert.deepEqual(checkedThemes(page), ["false", "false", "true"]);
   assert.deepEqual(tabStops(page), ["-1", "-1", "0"], "Tab reaches only the chosen option");
-  assert.equal(themeColor(page), "#0a1118", "browser bar matches the dark header");
+  assert.equal(themeColor(page), "#1a314b", "browser bar matches the dark header");
 
   const again = openApp(page.store);
   assert.equal(themeAttr(again), "dark", "remembered after reopening");
@@ -573,7 +672,7 @@ test("theme: Auto at first; Dark is applied, saved and remembered; Auto removes 
 
   option(again, "light").click();
   assert.equal(themeAttr(again), "light");
-  assert.equal(themeColor(again), "#172433");
+  assert.equal(themeColor(again), "#27476a");
 
   option(again, "auto").click();
   assert.equal(themeAttr(again), null);
@@ -608,9 +707,9 @@ test("theme: on Auto the browser bar follows the phone's dark setting; a junk sa
   const page = openApp(new Map([["storm-check-theme", "purple"]]), { media: { "(prefers-color-scheme: dark)": true } });
   assert.equal(themeAttr(page), null);
   assert.deepEqual(checkedThemes(page), ["true", "false", "false"]);
-  assert.equal(themeColor(page), "#0a1118");
+  assert.equal(themeColor(page), "#1a314b");
   option(page, "light").click();
-  assert.equal(themeColor(page), "#172433", "Light wins over the phone's setting");
+  assert.equal(themeColor(page), "#27476a", "Light wins over the phone's setting");
 });
 
 test("with no localStorage at all, the app still opens and the controls still work", () => {
@@ -673,23 +772,31 @@ test("motion: a status tap glides the cards that moved, flashes the tapped card 
   page.byId("start-round").click();
   assert.equal(page.animations.filter((a) => a.node.tagName === "article").length, 0, "no card animation on round start");
 
-  // Before the tap, A to Z: Dorothy, Evelyn, Frank, Gloria, Harold, Margaret (6th), Ray, Walter.
+  // Before the tap, A to Z under one title: Dorothy (1st), Evelyn, Frank, Gloria, Harold, Margaret (6th), Ray, Walter.
+  // After it: a "Needs help now" title and Margaret come first, then the "Not yet checked" title and the rest.
   page.animations.length = 0;
   tap(page, "Margaret Hollis", "Needs help now");
 
   const margaret = page.animations.filter((a) => a.node === card(page, "Margaret Hollis"));
-  assert.deepEqual(plain(margaret[0].keyframes), [{ transform: "translate(0px, 500px)" }, { transform: "none" }], "starts at her old place");
+  assert.deepEqual(plain(margaret[0].keyframes), [{ transform: "translate(0px, 500px)" }, { transform: "none" }], "starts at her old place, sixth on the list");
   assert.equal(margaret[0].options.duration, 300);
   assert.deepEqual(plain(margaret[1].keyframes), [{ backgroundColor: "color of --help-bg" }, { backgroundColor: "card color" }]);
   assert.equal(margaret[1].options.duration, 600);
 
   for (const name of ["Dorothy Kim", "Evelyn Brooks", "Frank Delgado", "Gloria Chen", "Harold Jenkins"]) {
     const moves = page.animations.filter((a) => a.node === card(page, name));
-    assert.deepEqual(moves.map((a) => a.keyframes[0].transform), ["translate(0px, -100px)"], name + " moved down one place");
+    assert.deepEqual(moves.map((a) => a.keyframes[0].transform), ["translate(0px, -200px)"], name + " moved down: one person and one title");
   }
   for (const name of ["Ray Whitfield", "Walter Price"]) {
-    assert.equal(page.animations.filter((a) => a.node === card(page, name)).length, 0, name + " stayed put");
+    // The new title pushed these two down a place each.
+    const moves = page.animations.filter((a) => a.node === card(page, name));
+    assert.deepEqual(moves.map((a) => a.keyframes[0].transform), ["translate(0px, -100px)"], name + " moved down: one title");
   }
+
+  // On the street only Margaret's window changes.
+  const windows = page.animations.filter((a) => a.node.tagName === "use");
+  assert.deepEqual(windows.map((a) => a.node.getAttribute("href")), ["#window-help"]);
+  assert.equal(windows[0].options.duration, 500);
 
   const ticks = page.animations.filter((a) => a.node.className === "counter-number");
   assert.deepEqual(ticks.map((a) => a.node.parent.className + " " + a.node.textContent), [
