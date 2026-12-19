@@ -60,7 +60,7 @@ To decide what to show, `currentStatus` compares two times:
 - If a person was last checked **before** the round started, they count as "Not yet checked" this round.
 - If they were checked **after**, their status counts.
 
-Example: the round started at 7:30 PM. Walter was marked Safe at 6:00 PM, so he shows "Not yet checked", and his card says "Last: Safe, 6:00 PM". When you tap Safe again at 7:45 PM, he counts as Safe for this round.
+Example: the round started at 7:30 PM. Walter was marked Safe at 6:00 PM, so he shows "Not yet checked", and his row says "Last: Safe, 6:00 PM". When you tap Safe again at 7:45 PM, he counts as Safe for this round.
 
 Why do it this way? Nothing is lost if someone starts a round by mistake, and the volunteer can still see what happened last time.
 
@@ -127,7 +127,7 @@ Copying uses the browser's clipboard (`navigator.clipboard.writeText`). Browsers
 
 ## 9. The extras
 
-- **No answer for more than 30 minutes.** Each person stores `noAnswerSince`, the time of the *first* unanswered call. Tapping "No answer" again keeps that first time, so the clock doesn't restart with every failed call. Once more than 30 minutes have passed, the card gets a thick border and a "No answer for 45 minutes" line. The page redraws once a minute so this appears on its own, but it skips the redraw while you are typing a note, so the cursor isn't thrown out.
+- **No answer for more than 30 minutes.** Each person stores `noAnswerSince`, the time of the *first* unanswered call. Tapping "No answer" again keeps that first time, so the clock doesn't restart with every failed call. Once more than 30 minutes have passed, the row turns purple and gets a "No answer for 45 minutes" line. The page redraws once a minute so this appears on its own, but it skips the redraw while you are typing a note, so the cursor isn't thrown out.
 - **Larger text.** Text, spacing and button sizes in `styles.css` use `rem`, which means "times the page's base font size". The button adds one class to the page that raises the base size to 125%, so everything grows together. The choice is saved in localStorage.
 - **Winter prep.** Links to official pages only (Ready.gov and the National Weather Service), checked on 2026-12-06. The app gives no safety advice of its own, because a student app shouldn't pretend to be an emergency agency.
 
@@ -150,13 +150,23 @@ A good test should fail when the code is wrong. While building, each test was ch
 - **Did you use AI?** Yes, see AI-USE.md. Be exact about what you did yourself.
 
 
-## The look (redesign, 2026-12-06)
+## The look (second redesign, 2026-12-17)
 
-**Fonts without downloading anything.** The app uses two font families: a book serif (Iowan Old Style, Charter or Georgia, whichever the device has) for the title, names and big numbers, and Avenir Next (or the system sans) for everything else. CSS lets you list several fonts in order — `font-family: "Iowan Old Style", Charter, Georgia, serif;` — and the browser uses the first one the device has installed. That matters here: a web font from Google Fonts would need the internet, and Storm Check has to work during a power outage. Installed fonts always work offline.
+**The idea: a street.** Every person on the list is a house. All the windows are dark during a power cut, and a window lights up when that person is safe. So the top of the screen answers "how are we doing?" before you read a word, and the goal is easy to say: light up the whole street.
 
-**Why serif for names and numbers.** A serif face looks like a printed sheet, so names stand out from the buttons around them, and the tally numbers read at a glance. `font-variant-numeric: tabular-nums` makes every digit the same width, so the counts don't jiggle when they change.
+**One sign, used everywhere.** Each status is a window: dark (not checked), yellow (safe), red with "!" (help), purple with "?" (no answer), teal with a box (supplies). The same window marks the house, the count, the row and the button. You learn it once. Because each one has its own sign and a word next to it, nobody has to tell the colors apart.
 
-**One accent color.** Lantern amber marks only the main action (Start check-in round, Add person) and the active tab, so your eye finds the next step. Status colors (red, brown, olive, gray, green) are only for statuses, and every status also has a word and a check mark, so it isn't shown by color alone.
+**Yellow only ever means safe.** Buttons are blue, never yellow. If yellow were also a button color, a lit window would stop meaning anything. A test called "yellow means safe and nothing else" fails if a rule breaks this.
+
+**The big sentence.** `boardHeadline()` in `logic.js` picks the one thing you should know right now: who needs help, or how many are left, or who hasn't answered, or "Everyone is safe". It is a pure function, so every case is tested.
+
+**Closed rows and one open row.** The old design showed everything about everyone, so one person filled a whole phone screen. Now a person is one short row, and only one row is open at a time (`openId` in `app.js`). Tap a status and the app opens the next unchecked person for you, so a round is: call, tap, call, tap. Someone who needs help stays open, because you still need their address and emergency contact. Moving on by itself makes a wrong tap easy to miss, so there is an **Undo** button.
+
+**How the houses are drawn.** `index.html` holds each drawing once, as an SVG `<symbol>`. `app.js` puts copies on the page with `<use href="#house-1">`. The colors come from CSS variables, so the same drawing works in light mode, dark mode and on a button.
+
+**Fonts without downloading anything.** Names, numbers and the headline use road-sign lettering: DIN on Apple devices, Bahnschrift on Windows, Roboto Condensed on Android. Everything else uses the phone's own text font. CSS lets you list several fonts in order, and the browser uses the first one it has. That matters here: a web font would need the internet, and Storm Check has to work during a power outage.
+
+**Tabs at the bottom.** On a phone all four tabs sit along the bottom edge, where your thumb is. Before, "Winter prep" was cut off at the side.
 
 **A bug the redesign fixed.** The "Cancel edit" button showed even when you weren't editing. The HTML had `hidden` on it, but the button style said `display: inline-flex`, and that rule won. The fix is one rule: `[hidden] { display: none !important; }`.
 
@@ -166,7 +176,7 @@ A good test should fail when the code is wrong. While building, each test was ch
 
 ### Auto, Light and Dark
 
-Every color in `styles.css` is a **CSS variable**: `--ink` is the text color, `--snow` the card color, `--frost` the page, and so on. Components never name a color directly; they say `color: var(--ink)`. So a theme is just a second set of values for the same names. Dark mode sets `--ink: #e7edf2` (light text) and `--snow: #16212d` (night-blue cards), and every card, button and badge switches at once.
+Every color in `styles.css` is a **CSS variable**: `--ink` is the text color, `--snow` the open row, `--frost` the page, and so on. Components never name a color directly; they say `color: var(--ink)`. So a theme is just a second set of values for the same names. Dark mode sets `--ink: #e8eef3` (light text) and `--snow: #1b2a3a` (night blue), and every row and button switches at once.
 
 Two things decide which set is used:
 
@@ -183,33 +193,33 @@ The dark colors are written twice in `styles.css`: once inside the media rule (f
 
 **No flash of the wrong colors.** `app.js` loads at the bottom of the page, so if it set the theme, a phone could draw the page in light colors for a moment first. Instead a small script (about ten lines) in `<head>` reads the saved choice and sets `data-theme` before anything is drawn. `app.js` then wires up the buttons.
 
-Two more details. `color-scheme: dark` tells the browser to draw its own parts (scrollbars, the file picker) dark too. And `<meta name="theme-color">` colors the phone's browser bar to match the header: `#172433` in light, `#0a1118` in dark.
+Two more details. `color-scheme: dark` tells the browser to draw its own parts (scrollbars, the file picker) dark too. And `<meta name="theme-color">` colors the phone's browser bar to match the sky: `#27476a` in light, `#1a314b` in dark.
 
-**Contrast.** Every text color must stand out from its background by at least 4.5 to 1 (the WCAG "AA" rule), and control edges and focus rings by 3 to 1. `node tests/contrast.js` prints all 35 pairs for both themes, and a test fails if any drops below. Making the light theme pass meant three small changes: a darker amber (`#8a5a00`) for the keyboard focus ring on light backgrounds (plain lantern amber on white is only 1.9 to 1), darker input borders, and darker placeholder text.
+**Contrast.** Every text color must stand out from its background by at least 4.5 to 1 (the WCAG "AA" rule), and control edges and focus rings by 3 to 1. `node tests/contrast.js` prints all 37 pairs for both themes, and a test fails if any drops below. One pair is listed but not required: the bars of a dark window on the street are dim on purpose (2.9 to 1), and the same fact is written in the list below.
 
 ### Animations: few, short, and each one answers a tap
 
 | What you tap | What moves | How long |
 | --- | --- | --- |
-| A tab | The amber bar slides to it; the new panel fades in and slides 16px from the side you moved toward | 250 ms and 220 ms |
-| A status button | Cards glide to their new places; the tapped card flashes its new status color | 300 ms and 600 ms |
+| A tab | The bar slides to it; the new panel fades in and slides 16px from the side you moved toward | 250 ms and 220 ms |
+| A status button | That person's window on the street changes; rows glide to their new places; the tapped row flashes its new status color | 500 ms, 300 ms and 600 ms |
 | (any change to a count) | The tally number grows to 112% and settles back to 100% | 200 ms |
-| A Theme button | Page, header, cards and panels fade to the new colors | 150 ms |
+| A Theme button | The page, the sky and the rows fade to the new colors | 150 ms |
 
 Nothing moves on page load, nothing moves on hover, and nothing loops.
 
-**The tab bar** is one 1px-wide span. `app.js` moves it with `translateX(the tab's left edge)` and stretches it with `scaleX(the tab's width)`, for example `translateX(97px) scaleX(83)` for People on a 375px phone. Animating only `transform` is the cheapest thing a browser can animate, so it stays smooth on an old phone. It is put back in place, without sliding, on resize, when Larger text makes the tabs wider, and when the tab strip scrolls.
+**The tab bar** is one 1px-wide span. `app.js` moves it with `translateX(the tab's left edge)` and stretches it with `scaleX(the tab's width)`, for example `translateX(93.75px) scaleX(93.75)` for People on a 375px phone, where each tab is a quarter of the width. Animating only `transform` is the cheapest thing a browser can animate, so it stays smooth on an old phone. It is put back in place, without sliding, on resize, and when Larger text changes the layout.
 
 ### How FLIP works
 
 After every status tap, `render()` throws the old cards away and builds new ones in the new order. On its own, a card would just *teleport* to its new place, and the volunteer wouldn't see where it went. FLIP (First, Last, Invert, Play) makes the move visible:
 
-1. **First.** Before redrawing, `measureCards()` records where every card is, by its `data-id`, with `getBoundingClientRect()`. Say Margaret's card is 6th, with its top 500px down the board.
-2. **Last.** `render()` redraws. Margaret is now "Needs help now", so she is 1st, with her top at 0px.
-3. **Invert.** `flipOffset()` subtracts: first minus last = 500 − 0 = **500px**. A transform of `translate(0px, 500px)` would put her card back exactly where it was. The five cards that were above her each moved down one place, so they get `translate(0px, -100px)` in the same way. (100px is the spacing in the test; on a 375px phone the cards are about 540px apart.) The two cards below her didn't move, so they get nothing.
+1. **First.** Before redrawing, `measureCards()` records where every card is, by its `data-id`, with `getBoundingClientRect()`. Say Margaret is 6th on the list, under the "Not yet checked" title, with her top 600px down the board.
+2. **Last.** `render()` redraws. Margaret is now "Needs help now", so she is 1st, just under the new "Needs help now" title, with her top at 100px.
+3. **Invert.** `flipOffset()` subtracts: first minus last = 600 − 100 = **500px**. A transform of `translate(0px, 500px)` would put her card back exactly where it was. The five people who were above her each moved down two places (Margaret and the new title), so they get `translate(0px, -200px)`. The two below her moved down one place, for the new title, so they get `translate(0px, -100px)`. (100px is the spacing in the test; real rows are different heights.)
 4. **Play.** `element.animate()` runs from that transform to `none` over **300 ms**, easing out. Each card starts where it was and glides to where it now is.
 
-At the same time, Margaret's card fills with the "Needs help now" color and fades back over 600 ms, and the counters that changed (Help now 0 → 1, Not checked 8 → 7) each get a 200 ms tick. Counters use `changedCounts()`, which compares the numbers on screen with the new ones, so only the changed ones tick and nothing ticks on the first draw.
+At the same time, Margaret's row fills with the "Needs help now" color and fades back over 600 ms, and the counters that changed (Help now 0 → 1, Not checked 8 → 7) each get a 200 ms tick. Counters use `changedCounts()`, which compares the numbers on screen with the new ones, so only the changed ones tick and nothing ticks on the first draw.
 
 The animation is only a picture of the change. The order itself still comes from `sortByPriority()`, so if animations are off, the list is exactly the same.
 
@@ -222,6 +232,6 @@ Storm Check checks it in two places:
 - **CSS:** inside `@media (prefers-reduced-motion: reduce)`, every transition and animation is set to `none`.
 - **JavaScript:** CSS can't stop `element.animate()`, so `motionAllowed()` asks `matchMedia("(prefers-reduced-motion: reduce)")` before every animation. If the answer is yes, or if the browser can't answer at all, nothing animates and every change is instant.
 
-In an emergency app this matters twice over. The volunteer may be stressed and in a dark room, and nothing on screen should ever slow them down. That is also why the animations are short: the longest thing that moves takes 300 ms, and nothing ever waits for an animation before it saves or redraws.
+In an emergency app this matters twice over. The volunteer may be stressed and in a dark room, and nothing on screen should ever slow them down. That is also why the animations are short: the longest move takes 300 ms and the longest fade 600 ms, and nothing ever waits for an animation before it saves or redraws.
 
 **Feature checks.** `matchMedia`, `element.animate` and `localStorage` don't exist in every browser, or in the pretend browser in `tests/ui-test.js`. The code checks each one before using it (`typeof window.matchMedia === "function"`), so a browser without them just gets the app with no animation instead of an error.

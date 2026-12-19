@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Storm Check icon">
-  <!-- Drawn for this project: a snowflake with a check mark. -->
-  <rect width="512" height="512" rx="96" fill="#172433"/>
-  <g stroke="#ffffff" stroke-width="28" stroke-linecap="round" fill="none">
-    <line x1="210" y1="80" x2="210" y2="340"/>
-    <line x1="97" y1="145" x2="323" y2="275"/>
-    <line x1="97" y1="275" x2="323" y2="145"/>
-    <polyline points="170,95 210,130 250,95"/>
-    <polyline points="170,325 210,290 250,325"/>
-  </g>
-  <circle cx="370" cy="370" r="102" fill="#f2b33d" stroke="#172433" stroke-width="16"/>
-  <polyline points="322,372 358,408 420,338" stroke="#172433" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Drawn for this project: a snowy house with its window lit, which means "safe". -->
+  <rect width="512" height="512" rx="96" fill="#27476a"/>
+  <path d="M112 240h288v176H112z" fill="#12243a"/>
+  <path d="M84 250 256 96l172 154z" fill="#12243a"/>
+  <path d="M84 246 256 96l172 150" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 424h408" stroke="#ffffff" stroke-width="34" stroke-linecap="round"/>
+  <path d="M172 258h168v120H172z" fill="#ffcb3d"/>
+  <path d="M256 258v120M172 318h168" stroke="#12243a" stroke-width="14"/>
 </svg>

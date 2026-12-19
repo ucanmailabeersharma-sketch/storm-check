@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Storm Check</title>
     <meta
       name="description"
       content="An offline check-in board for volunteers who look after seniors during a winter storm or power outage."
     />
-    <meta name="theme-color" content="#172433" />
+    <meta name="theme-color" content="#27476a" />
     <script>
       // Put the saved theme on the page before anything is drawn, so it never
       // flashes the wrong colors. app.js does the rest (the Theme buttons).
@@ -26,24 +26,85 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <!-- Drawings the page reuses with <use href="#...">. Drawn for this project.
+         Each window is one status. The same window marks the house on the street,
+         the row in the list, the count and the button, so it only has to be learned once. -->
+    <svg class="drawings" aria-hidden="true" focusable="false">
+      <symbol id="house-1" viewBox="0 0 48 58">
+        <path class="wall" d="M6 28h36v30H6z" />
+        <path class="wall" d="M2 29 24 8l22 21z" />
+        <path class="cap" d="M3 28 24 8l21 20" />
+      </symbol>
+      <symbol id="house-2" viewBox="0 0 48 58">
+        <path class="wall" d="M7 14h34v44H7z" />
+        <path class="cap" d="M6 14h36" />
+        <path class="vent" d="M15 20h6v7h-6zM27 20h6v7h-6z" />
+      </symbol>
+      <symbol id="house-3" viewBox="0 0 48 58">
+        <path class="wall" d="M31 12h7v14h-7z" />
+        <path class="wall" d="M3 31h42v27H3z" />
+        <path class="wall" d="M0 32 10 19h28l10 13z" />
+        <path class="cap" d="M1 31 10 19h28l9 12" />
+        <path class="cap" d="M31 12h7" />
+      </symbol>
+
+      <symbol id="house-4" viewBox="0 0 48 58">
+        <path class="wall" d="M10 6h7v14h-7z" />
+        <path class="wall" d="M8 24h32v34H8z" />
+        <path class="wall" d="M4 25 18 3l26 22z" transform="translate(0 2)" />
+        <path class="cap" d="M5 27 18 6l25 21" />
+      </symbol>
+
+      <symbol id="window-unchecked" viewBox="0 0 22 18">
+        <path class="glass" d="M1 1h20v16H1z" />
+        <path class="pane" d="M11 1v16M1 9h20" />
+      </symbol>
+      <symbol id="window-safe" viewBox="0 0 22 18">
+        <path class="glass" d="M1 1h20v16H1z" />
+        <path class="pane" d="M11 1v16M1 9h20" />
+      </symbol>
+      <symbol id="window-help" viewBox="0 0 22 18">
+        <path class="glass" d="M1 1h20v16H1z" />
+        <path class="sign" d="M11 4v5.5M11 13.4v.2" />
+      </symbol>
+      <symbol id="window-noanswer" viewBox="0 0 22 18">
+        <path class="glass" d="M1 1h20v16H1z" />
+        <path class="sign" d="M8.2 6.2c.3-3.4 5.9-3.2 5.6.1-.2 1.8-2.8 1.8-2.8 4M11 13.8v.2" />
+      </symbol>
+      <symbol id="window-supplies" viewBox="0 0 22 18">
+        <path class="glass" d="M1 1h20v16H1z" />
+        <path class="sign thin" d="M6 6.5h10v7H6zM6 6.5l1.5-2.5h7L16 6.5M11 4v5" />
+      </symbol>
+    </svg>
+
     <header class="app-header">
-      <div class="title-row">
+      <div class="brand">
         <h1>Storm Check</h1>
-        <div class="header-controls">
-          <span id="theme-label" class="visually-hidden">Theme</span>
+        <p id="offline-status" class="offline-status" role="status"></p>
+      </div>
+
+      <!-- On a phone this bar is fixed to the bottom, in reach of a thumb. -->
+      <nav id="tab-strip" class="tabs" aria-label="Sections">
+        <button type="button" class="tab" data-tab="checkin" aria-current="true">Check-in</button>
+        <button type="button" class="tab" data-tab="people" aria-current="false">People</button>
+        <button type="button" class="tab" data-tab="handoff" aria-current="false">Handoff</button>
+        <button type="button" class="tab" data-tab="prep" aria-current="false">Winter prep</button>
+        <!-- The bar on the chosen tab. app.js slides it from tab to tab. -->
+        <span id="tab-indicator" class="tab-indicator" aria-hidden="true"></span>
+      </nav>
+
+      <details id="display-menu" class="display-menu">
+        <summary>Display</summary>
+        <div class="display-panel">
+          <span id="theme-label" class="display-label">Theme</span>
           <div id="theme-switch" class="theme-switch" role="radiogroup" aria-labelledby="theme-label">
             <button type="button" class="theme-option" role="radio" data-theme-choice="auto" aria-checked="true" tabindex="0">Auto</button>
             <button type="button" class="theme-option" role="radio" data-theme-choice="light" aria-checked="false" tabindex="-1">Light</button>
             <button type="button" class="theme-option" role="radio" data-theme-choice="dark" aria-checked="false" tabindex="-1">Dark</button>
           </div>
-          <button type="button" id="large-text" class="header-button" aria-pressed="false">Larger text</button>
+          <button type="button" id="large-text" aria-pressed="false">Larger text</button>
         </div>
-      </div>
-      <p class="tagline">Check on every senior during a winter storm or power outage.</p>
-      <p class="privacy">
-        <strong>Private:</strong> this list is saved only on this device. Nothing is sent anywhere.
-      </p>
-      <p id="offline-status" class="offline-status" role="status"></p>
+      </details>
     </header>
 
     <div id="notice" class="notice" role="alert" hidden>
@@ -51,31 +112,33 @@
       <button type="button" id="notice-close" class="link-button">Dismiss</button>
     </div>
 
-    <nav id="tab-strip" class="tabs" aria-label="Sections">
-      <button type="button" class="tab" data-tab="checkin" aria-selected="true">Check-in</button>
-      <button type="button" class="tab" data-tab="people" aria-selected="false">People</button>
-      <button type="button" class="tab" data-tab="handoff" aria-selected="false">Handoff</button>
-      <button type="button" class="tab" data-tab="prep" aria-selected="false">Winter prep</button>
-      <!-- The amber bar under the chosen tab. app.js slides it from tab to tab. -->
-      <span id="tab-indicator" class="tab-indicator" aria-hidden="true"></span>
-    </nav>
-
     <main>
-      <!-- Check-in: the board -->
+      <!-- Check-in: the street, then the list -->
       <section id="tab-checkin" class="tab-panel" aria-label="Check-in">
-        <div class="round-bar">
-          <button type="button" id="start-round" class="primary">Start check-in round</button>
-          <p id="round-info" class="round-info"></p>
+        <div class="street">
+          <div class="street-words">
+            <h2 id="headline" class="headline"></h2>
+            <div id="round-bar" class="round-bar">
+              <p id="round-info" class="round-info"></p>
+              <button type="button" id="start-round">Start check-in round</button>
+            </div>
+          </div>
+          <div id="street" class="houses" role="group" aria-label="Everyone on the list, one house each"></div>
         </div>
         <div id="counters" class="counters" aria-label="Counts"></div>
-        <p id="board-status" class="board-status" role="status" aria-live="polite"></p>
+
+        <div id="status-bar" class="status-bar">
+          <p id="board-status" class="board-status" role="status" aria-live="polite"></p>
+          <button type="button" id="undo" class="link-button" hidden>Undo</button>
+        </div>
         <div id="board" class="board"></div>
       </section>
 
       <!-- People: add, edit, delete -->
-      <section id="tab-people" class="tab-panel" aria-label="People" hidden>
+      <section id="tab-people" class="tab-panel sheet" aria-label="People" hidden>
         <form id="person-form" class="panel" novalidate>
           <h2 id="form-title">Add a person</h2>
+          <div class="panel-body">
           <label for="f-name">Name <span class="req">(required)</span></label>
           <input id="f-name" name="name" autocomplete="off" />
           <label for="f-phone">Phone <span class="req">(required)</span></label>
@@ -91,57 +154,67 @@
             <button type="submit" id="form-submit" class="primary">Add person</button>
             <button type="button" id="form-cancel" hidden>Cancel edit</button>
           </div>
+          </div>
         </form>
 
         <div class="panel">
           <h2>On the list: <span id="people-count">0 people</span></h2>
-          <p class="hint">Trying the app? Demo data is 8 made-up people with fake 555-01xx numbers.</p>
-          <button type="button" id="load-demo">Load demo data</button>
-          <p id="people-status" class="status-line" role="status"></p>
-          <ul id="people-list" class="people-list"></ul>
+          <div class="panel-body">
+            <ul id="people-list" class="people-list"></ul>
+            <p id="people-status" class="status-line" role="status"></p>
+            <p class="hint">Trying the app? The demo list is 8 made-up people with fake 555-01xx numbers.</p>
+            <button type="button" id="load-demo">Load demo list</button>
+          </div>
         </div>
       </section>
 
       <!-- Handoff: summary, export/import, print -->
-      <section id="tab-handoff" class="tab-panel" aria-label="Handoff" hidden>
+      <section id="tab-handoff" class="tab-panel sheet" aria-label="Handoff" hidden>
         <div class="panel">
-          <h2>Summary for the group chat</h2>
-          <p class="hint">Counts only, no names, so seniors' details stay private.</p>
-          <textarea id="summary-text" class="summary-text" rows="2" readonly aria-label="Summary text"></textarea>
-          <button type="button" id="copy-summary" class="primary">Copy summary</button>
-          <p id="copy-status" class="status-line" role="status"></p>
-        </div>
-
-        <div class="panel">
-          <h2>Pass the list to the next volunteer</h2>
-          <p class="hint">
-            Export saves the whole list as a file. Send it to the next volunteer, and they import it on their phone.
-            The file holds people's details, so share it only with volunteers.
-          </p>
-          <div class="row">
-            <button type="button" id="export-btn">Export file</button>
-            <label class="button-like" for="import-file">Import file</label>
-            <input type="file" id="import-file" class="visually-hidden" accept=".json,application/json" />
+          <h2>Tell the group chat</h2>
+          <div class="panel-body">
+            <p class="hint">Counts only, no names, so seniors' details stay private.</p>
+            <textarea id="summary-text" class="summary-text" rows="3" readonly aria-label="Summary text"></textarea>
+            <button type="button" id="copy-summary" class="primary">Copy summary</button>
+            <p id="copy-status" class="status-line" role="status"></p>
           </div>
-          <p id="import-status" class="status-line" role="status"></p>
         </div>
 
         <div class="panel">
-          <h2>Paper call sheet</h2>
-          <p class="hint">For when the power or the phone dies. Prints everyone, most urgent first, with boxes to tick.</p>
-          <button type="button" id="print-btn">Print call sheet</button>
+          <h2>Pass the list on</h2>
+          <div class="panel-body">
+            <p class="hint">
+              Export saves the whole list as a file. Send it to the next volunteer, and they import it on their phone.
+              The file holds people's details, so share it only with volunteers.
+            </p>
+            <div class="row">
+              <button type="button" id="export-btn">Export file</button>
+              <label class="button-like" for="import-file">Import file</label>
+              <input type="file" id="import-file" class="visually-hidden" accept=".json,application/json" />
+            </div>
+            <p id="import-status" class="status-line" role="status"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Print it</h2>
+          <div class="panel-body">
+            <p class="hint">A paper call sheet for when the power or the phone dies. It lists everyone, most urgent first, with boxes to tick.</p>
+            <button type="button" id="print-btn">Print call sheet</button>
+          </div>
         </div>
       </section>
 
       <!-- Winter prep: links to official guidance only (opened and checked 2026-12-06) -->
-      <section id="tab-prep" class="tab-panel" aria-label="Winter prep" hidden>
+      <section id="tab-prep" class="tab-panel sheet" aria-label="Winter prep" hidden>
         <div class="panel">
-          <h2>Official winter guidance</h2>
-          <p class="hint">
-            Storm Check does not give safety advice. These official pages do. They need internet, so read them before
-            the storm.
-          </p>
-          <ul class="link-list">
+          <h2>Before the storm</h2>
+          <div class="panel-body">
+            <p class="hint">
+              Storm Check does not give safety advice. These official pages do. They need internet, so read them before
+              the storm.
+            </p>
+            <ul class="link-list">
             <li>
               <a href="https://www.ready.gov/winter-weather" target="_blank" rel="noopener noreferrer">Winter Weather</a>
               <span>Ready.gov</span>
@@ -155,11 +228,16 @@
               <span>National Weather Service safety pages (weather.gov)</span>
             </li>
           </ul>
-          <p class="hint">Links checked 2026-12-06.</p>
-          <p class="banner-911">In a life-threatening emergency, call 911.</p>
+            <p class="hint">Links checked 2026-12-06.</p>
+            <p class="banner-911">In a life-threatening emergency, call 911.</p>
+          </div>
         </div>
       </section>
     </main>
+
+    <footer class="privacy">
+      <p><strong>Private:</strong> this list is saved only on this device. Nothing is sent anywhere.</p>
+    </footer>
 
     <!-- Only shown when printing (see @media print in styles.css) -->
     <div id="print-sheet" class="print-sheet"></div>

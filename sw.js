@@ -11,7 +11,7 @@
 // The people list is NOT here: it lives in localStorage (see app.js).
 // When you change any app file, bump CACHE_VERSION so old caches are cleaned up.
 
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE_NAME = "storm-check-" + CACHE_VERSION;
 
 // Relative paths, so it works both on localhost and at a GitHub Pages sub-folder.

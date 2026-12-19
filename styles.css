@@ -1,13 +1,14 @@
 /* Storm Check styles. Mobile first: the base rules are for a phone,
    and the @media (min-width) rules near the end widen the layout on bigger screens.
    Sizes use rem, so the large-text setting can scale everything at once.
-   Spacing (margins, padding, gaps) uses steps of 0.25rem.
 
-   Look: a storm-night field sheet. Flat colors only (no gradients, no shadows).
-   Two type families, both already installed on phones and computers, so nothing
-   is downloaded and the app still works offline:
-   - a book serif for the title, people's names and the tally numbers
-   - Avenir Next (or the system sans) for buttons and body text
+   Look: a street during a power cut. Every person is a house. The windows are dark
+   until someone has checked on them, and light up yellow when they are safe.
+   - One bold thing, the street. Everything under it is a plain list on snow.
+   - Flat colors only: no gradients, no shadows.
+   - Lettering: road-sign type (DIN on Apple, Bahnschrift on Windows, Roboto Condensed
+     on Android) for the headline, names and numbers. The phone's own text font for the rest.
+     All of them are already on the device, so the app still works offline.
 
    Every color is a variable (a --name). The light palette is set on :root.
    The dark palette sets the same names to night colors, so every part of the
@@ -15,48 +16,62 @@
 
 :root {
   /* Surfaces and text */
-  --ink: #172433;          /* text */
-  --ink-soft: #46586a;     /* secondary text */
-  --frost: #eef3f6;        /* page background */
-  --snow: #ffffff;         /* cards and panels */
-  --sleet: #c5d0d8;        /* lines */
-  --field-line: #7d8c99;   /* input borders, dark enough to see the box */
+  --ink: #1a2b3c;          /* text */
+  --ink-soft: #4a5d70;     /* secondary text */
+  --frost: #edf3f7;        /* the page: snow on the ground */
+  --snow: #ffffff;         /* the open row, inputs, the tab bar */
+  --sleet: #c9d6e0;        /* lines */
+  --field-line: #71859a;   /* input borders, dark enough to see the box */
   --placeholder: #5f6f7d;  /* example text inside empty inputs */
 
-  /* Header */
-  --header: #172433;
-  --header-text: #f4f7f9;
-  --header-soft: #d6e1e8;
-  --header-faint: #a9bccb;
-  --header-line: rgba(244, 247, 249, 0.55);
+  /* The street */
+  --header: #27476a;       /* the sky at dusk */
+  --header-text: #ffffff;
+  --header-soft: #d3e1ed;
+  --wall: #12243a;         /* houses, dark against the sky */
+  --cap: #ffffff;          /* snow on the roofs and on the ground */
 
-  /* The one accent: main actions and the chosen tab */
-  --lantern: #f2b33d;
-  --lantern-deep: #8a5a00;
-  --on-lantern: #172433;   /* text on lantern buttons: always dark */
-  --focus: var(--lantern-deep); /* keyboard focus ring on light surfaces */
+  /* Buttons and the keyboard focus ring */
+  --action: #27476a;
+  --on-action: #ffffff;
+  --focus: #0b63c4;
 
-  /* Status colors: a strong color for rails and text, a light one for fills. */
-  --help: #b3261e;
-  --help-bg: #fbe4e2;
-  --noanswer: #8a4b00;
-  --noanswer-bg: #fdeed8;
-  --supplies: #6b5900;
-  --supplies-bg: #fbf3c8;
-  --unchecked: #5b6b7a;
-  --unchecked-bg: #e7edf1;
-  --safe: #1e6b34;
-  --safe-bg: #e0f0e4;
-  --on-status: #ffffff;    /* text on a filled status button */
-  --alarm: #b3261e;        /* the 911 banner */
+  /* Status colors. The plain name is the window's glass on the list; -bg is a light fill.
+     Yellow is only ever used for "safe", so a yellow window always means good news. */
+  --help: #c0271c;
+  --help-bg: #fbe3e0;
+  --noanswer: #6d3f96;
+  --noanswer-bg: #efe6f7;
+  --supplies: #0c6670;
+  --supplies-bg: #dbeff0;
+  --unchecked: #33475c;
+  --unchecked-bg: #e2eaf0;
+  --safe: #ffcb3d;
+  --safe-bg: #fff1c2;
+  --on-status: #ffffff;    /* the sign on the window, and text on a chosen button */
+  --on-safe: #1a2b3c;      /* the same, on yellow */
+  --pane: #8fa5b8;         /* the bars of a dark window */
+  --alarm: #b3231a;        /* the 911 reminder */
   --on-alarm: #ffffff;
 
-  --serif: "Iowan Old Style", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, ui-serif, serif;
-  --sans: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Roboto, system-ui, sans-serif;
+  /* The same windows on the street, where the houses are dark in both themes. */
+  --lit-help: #ff6f61;
+  --lit-noanswer: #c9a6f2;
+  --lit-supplies: #62cfcf;
+  --lit-safe: #ffcb3d;
+  --lit-unchecked: #2b425b;
+  --lit-pane: #6f8aa5;
+  --lit-sign: #12243a;
 
-  /* Two corner sizes: one for buttons and inputs, one for cards and panels. */
-  --radius-control: 0.5rem;
-  --radius-surface: 0.75rem;
+  /* What the window drawings are filled and lined with. Each .mark-... rule sets its own. */
+  --glass: var(--unchecked);
+  --mark-sign: var(--pane);
+
+  --sign: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --text: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+
+  --tabs-height: 3.5rem;   /* the bar at the bottom of a phone */
+  --edge: 1rem;            /* space between the content and the side of the screen */
 
   color-scheme: light;
 }
@@ -67,26 +82,31 @@
    1. Auto (no data-theme) and the phone is set to dark: */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ink: #e7edf2;
-    --ink-soft: #a7b6c4;
-    --frost: #0e1620;
-    --snow: #16212d;
-    --sleet: #2a3a4a;
-    --field-line: #62778a;
-    --placeholder: #8293a3;
-    --header: #0a1118;
-    --focus: var(--lantern);
-    --help: #ff8a80;
-    --help-bg: #3a1714;
-    --noanswer: #ffb560;
-    --noanswer-bg: #33230d;
-    --supplies: #e6cf5c;
-    --supplies-bg: #2e2a0d;
-    --unchecked: #a7b6c4;
-    --unchecked-bg: #1f2c39;
-    --safe: #6fcf8a;
-    --safe-bg: #12301c;
-    --on-status: #0e1620;
+    --ink: #e8eef3;
+    --ink-soft: #a9bac9;
+    --frost: #111c28;
+    --snow: #1b2a3a;
+    --sleet: #30455a;
+    --field-line: #6c8298;
+    --placeholder: #8ea1b3;
+    --header: #1a314b;
+    --header-soft: #b9cbdb;
+    --wall: #09131f;
+    --cap: #c3d3e1;
+    --action: #a9cdf0;
+    --on-action: #0e1a26;
+    --focus: #a9cdf0;
+    --help: #ff8a7e;
+    --help-bg: #40201f;
+    --noanswer: #cfaef5;
+    --noanswer-bg: #2f2542;
+    --supplies: #6fd3d3;
+    --supplies-bg: #143638;
+    --unchecked: #40566c;
+    --unchecked-bg: #223446;
+    --safe-bg: #3b3315;
+    --on-status: #111c28;
+    --pane: #9db1c4;
     --alarm: #c62828;
     color-scheme: dark;
   }
@@ -94,31 +114,38 @@
 
 /* 2. The volunteer chose Dark, whatever the phone says: */
 :root[data-theme="dark"] {
-  --ink: #e7edf2;
-  --ink-soft: #a7b6c4;
-  --frost: #0e1620;
-  --snow: #16212d;
-  --sleet: #2a3a4a;
-  --field-line: #62778a;
-  --placeholder: #8293a3;
-  --header: #0a1118;
-  --focus: var(--lantern);
-  --help: #ff8a80;
-  --help-bg: #3a1714;
-  --noanswer: #ffb560;
-  --noanswer-bg: #33230d;
-  --supplies: #e6cf5c;
-  --supplies-bg: #2e2a0d;
-  --unchecked: #a7b6c4;
-  --unchecked-bg: #1f2c39;
-  --safe: #6fcf8a;
-  --safe-bg: #12301c;
-  --on-status: #0e1620;
+  --ink: #e8eef3;
+  --ink-soft: #a9bac9;
+  --frost: #111c28;
+  --snow: #1b2a3a;
+  --sleet: #30455a;
+  --field-line: #6c8298;
+  --placeholder: #8ea1b3;
+  --header: #1a314b;
+  --header-soft: #b9cbdb;
+  --wall: #09131f;
+  --cap: #c3d3e1;
+  --action: #a9cdf0;
+  --on-action: #0e1a26;
+  --focus: #a9cdf0;
+  --help: #ff8a7e;
+  --help-bg: #40201f;
+  --noanswer: #cfaef5;
+  --noanswer-bg: #2f2542;
+  --supplies: #6fd3d3;
+  --supplies-bg: #143638;
+  --unchecked: #40566c;
+  --unchecked-bg: #223446;
+  --safe-bg: #3b3315;
+  --on-status: #111c28;
+  --pane: #9db1c4;
   --alarm: #c62828;
   color-scheme: dark;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -138,9 +165,11 @@ html.large-text {
 
 body {
   margin: 0;
-  font-family: var(--sans);
+  /* Room for the tab bar, plus the strip some phones keep for the home gesture. */
+  padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom, 0px));
+  font-family: var(--text);
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--ink);
   background: var(--frost);
   overflow-wrap: break-word; /* a very long name wraps instead of pushing the page sideways */
@@ -150,129 +179,173 @@ body {
 /* Switching theme fades the main surfaces over 150 ms instead of snapping. */
 body,
 .app-header,
+.street,
 .tabs,
-.panel,
-.counters,
-.card,
-.empty {
+.card {
   transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
+  font-family: var(--sign);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   margin: 0;
-  letter-spacing: -0.005em;
 }
 
-h2 {
-  font-size: 1.3rem;
-  margin-bottom: 0.5rem;
+p {
+  margin: 0;
 }
 
-/* ---------- header ----------
-   Everything starts on the same left edge. On a phone the title has its own row
-   and the Theme and Larger text controls sit on the row below it. */
+.drawings {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---------- the windows ----------
+   Each status sets two colors, --glass and --mark-sign, and the drawings use them. */
+
+.glass {
+  fill: var(--glass);
+}
+
+.pane,
+.sign {
+  fill: none;
+  stroke: var(--mark-sign);
+  stroke-width: 1.5;
+}
+
+.sign {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sign.thin {
+  stroke-width: 1.5;
+}
+
+.mark {
+  display: block;
+  width: 1.75rem;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.mark-unchecked {
+  --glass: var(--unchecked);
+  --mark-sign: var(--pane);
+}
+.mark-safe {
+  --glass: var(--safe);
+  --mark-sign: var(--on-safe);
+}
+.mark-help {
+  --glass: var(--help);
+  --mark-sign: var(--on-status);
+}
+.mark-noanswer {
+  --glass: var(--noanswer);
+  --mark-sign: var(--on-status);
+}
+.mark-supplies {
+  --glass: var(--supplies);
+  --mark-sign: var(--on-status);
+}
+
+/* ---------- top of the page ---------- */
 
 .app-header {
-  --focus: var(--lantern); /* amber shows up on the dark header in both themes */
+  --focus: var(--lit-safe);
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: calc(0.75rem + env(safe-area-inset-top, 0px)) var(--edge) 0.75rem;
   background: var(--header);
   color: var(--header-text);
-  padding: 1rem;
-}
-
-.title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
 }
 
 .app-header h1 {
-  font-size: 2.1rem;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: 1.375rem;
+  line-height: 1.2;
 }
 
-.header-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  flex-basis: 100%; /* phone: its own row, under the title */
-}
-
-.app-header p {
-  margin: 0.5rem 0 0;
-  font-size: 0.95rem;
-  max-width: 34rem;
-}
-
-.app-header .tagline {
-  margin-top: 0.75rem;
+.offline-status {
+  font-size: 0.875rem;
   color: var(--header-soft);
-}
-
-/* The privacy promise: a quiet line with a lantern-colored rule, not a box. */
-.privacy {
-  border-left: 3px solid var(--lantern);
-  padding-left: 0.5rem;
-  color: var(--header-soft);
-}
-
-.privacy strong {
-  color: var(--header-text);
-}
-
-.app-header .offline-status {
-  color: var(--header-faint);
-  font-size: 0.85rem;
 }
 
 .offline-status:empty {
   display: none;
 }
 
-/* Header buttons: outlined in the header's light line color, filled when on. */
-.header-button,
-.theme-option {
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  padding: 0 0.75rem;
-  background: transparent;
-  color: var(--header-text);
-  border: 1px solid var(--header-line);
-  font-size: 0.9rem;
+.display-menu {
   flex-shrink: 0;
 }
 
-.header-button[aria-pressed="true"],
-.theme-option[aria-checked="true"] {
-  background: var(--header-text);
-  color: var(--header);
-  border-color: var(--header-text);
+.display-menu summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-right: -0.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.display-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.display-panel {
+  --focus: var(--action);
+  position: absolute;
+  top: 100%;
+  right: var(--edge);
+  display: grid;
+  gap: 0.5rem;
+  width: min(17rem, calc(100vw - 2 * var(--edge)));
+  margin-top: -0.25rem;
+  padding: 1rem;
+  background: var(--snow);
+  color: var(--ink);
+  border: 1px solid var(--field-line);
+  border-radius: 0.5rem;
+}
+
+.display-label {
+  font-weight: 600;
 }
 
 /* Auto | Light | Dark: three buttons joined into one strip. */
 .theme-switch {
-  display: inline-flex;
-  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 0.5rem;
 }
 
 .theme-option {
   border-radius: 0;
+  padding: 0 0.25rem;
 }
 
 .theme-option:first-child {
-  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  border-radius: 0.375rem 0 0 0.375rem;
 }
 
 .theme-option:last-child {
-  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  border-radius: 0 0.375rem 0.375rem 0;
 }
 
 /* Neighbors share one border line instead of drawing two. */
@@ -280,68 +353,82 @@ h2 {
   margin-left: -1px;
 }
 
-/* Keep the chosen and focused buttons' edges above their neighbors'. */
-.theme-option[aria-checked="true"],
+/* Keep the focused button's ring above its neighbors. */
 .theme-option:focus-visible {
   position: relative;
   z-index: 1;
+}
+
+.theme-option[aria-checked="true"],
+#large-text[aria-pressed="true"] {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
 }
 
 /* ---------- notice ---------- */
 
 .notice {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin: 0.75rem 1rem 0;
-  padding: 0.5rem 0.75rem;
-  border-left: 5px solid var(--help);
+  padding: 0.5rem var(--edge);
   background: var(--help-bg);
-  border-radius: var(--radius-control);
   font-weight: 600;
 }
 
-/* ---------- tabs ---------- */
+/* ---------- tabs ----------
+   On a phone: a bar along the bottom, so all four are in view and in reach of a thumb. */
 
 .tabs {
-  display: flex;
-  overflow-x: auto; /* on a narrow phone the tab strip scrolls sideways */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--snow);
-  border-bottom: 1px solid var(--sleet);
-  position: sticky; /* also makes the strip the box the amber bar is placed in */
-  top: 0;
-  z-index: 5;
-  scrollbar-width: none;
+  border-top: 1px solid var(--sleet);
+  --focus: var(--action);
 }
 
 .tab {
-  flex: 1 0 auto;
-  min-height: 3rem;
-  padding: 0 1rem;
+  min-width: 0;
+  min-height: var(--tabs-height);
+  padding: 0 0.25rem;
   border: 0;
   border-radius: 0;
   background: none;
-  font-size: 1rem;
-  font-weight: 600;
   color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.15;
 }
 
-.tab[aria-selected="true"] {
+.tab[aria-current="true"] {
   color: var(--ink);
 }
 
-/* One amber bar for all the tabs. It is 1px wide; app.js moves it with
+.tab[data-tab="checkin"] {
+  padding: 0;
+  white-space: nowrap; /* never "Check-" over "in" */
+}
+
+.tab:focus-visible {
+  outline-offset: -4px;
+}
+
+/* One bar for all the tabs. It is 1px wide; app.js moves it with
    translateX(tab's left edge) and stretches it with scaleX(tab's width).
    Changing only transform lets the browser slide it smoothly. */
 .tab-indicator {
   position: absolute;
   left: 0;
-  bottom: 0;
+  top: -1px;
   width: 1px;
   height: 4px;
-  background: var(--lantern);
+  background: var(--action);
   transform-origin: 0 0;
   transform: scaleX(0); /* hidden until app.js places it */
   transition: transform 250ms ease-out;
@@ -353,38 +440,6 @@ h2 {
   transition: none;
 }
 
-main {
-  padding: 1rem 0.75rem 2rem;
-  max-width: 70rem;
-  margin: 0 auto;
-  /* A panel sliding in starts 16px to the side. Clip that, so the page never
-     shows a sideways scrollbar for a moment. (clip where supported, else hidden) */
-  overflow-x: hidden;
-  overflow-x: clip;
-}
-
-.panel {
-  background: var(--snow);
-  border: 1px solid var(--sleet);
-  border-radius: var(--radius-surface);
-  padding: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.hint {
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  margin: 0 0 0.75rem;
-  max-width: 36rem;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-
 /* ---------- buttons and inputs ---------- */
 
 button,
@@ -394,25 +449,23 @@ button,
   justify-content: center;
   min-height: 2.75rem; /* about 44px: big enough to tap with a cold thumb */
   padding: 0.5rem 1rem;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius-control);
+  border: 1px solid var(--field-line);
+  border-radius: 0.375rem;
   background: var(--snow);
   color: var(--ink);
   font: inherit;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
 }
 
-/* The main action on each screen: lantern amber with dark text (high contrast). */
 button.primary {
-  background: var(--lantern);
-  border-color: var(--lantern);
-  color: var(--on-lantern);
-  font-weight: 700;
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
 }
 
 button.danger {
-  border-color: var(--help);
   color: var(--help);
 }
 
@@ -421,9 +474,11 @@ button.danger {
   border: 0;
   background: none;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 button:focus-visible,
+summary:focus-visible,
 .button-like:focus-within,
 a:focus-visible,
 input:focus-visible,
@@ -435,22 +490,26 @@ textarea:focus-visible {
 label {
   display: block;
   font-weight: 600;
-  margin: 0.75rem 0 0.25rem;
+  margin: 1rem 0 0.25rem;
+}
+
+.button-like {
+  margin: 0; /* it is a label, but it stands in a row of buttons */
 }
 
 .req {
   font-weight: 400;
   color: var(--ink-soft);
-  font-size: 0.85rem;
 }
 
 input,
 textarea {
+  display: block;
   width: 100%;
   font: inherit;
   padding: 0.5rem 0.75rem;
-  border: 1.5px solid var(--field-line);
-  border-radius: var(--radius-control);
+  border: 1px solid var(--field-line);
+  border-radius: 0.375rem;
   background: var(--snow);
   color: var(--ink);
 }
@@ -459,39 +518,41 @@ input {
   min-height: 2.75rem; /* same height as the buttons */
 }
 
+textarea {
+  resize: vertical;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--placeholder);
   opacity: 1; /* Firefox fades placeholders by default */
 }
 
-input:focus,
-textarea:focus {
-  border-color: var(--ink);
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .form-errors {
   color: var(--help);
   font-weight: 600;
-  margin: 0.5rem 0;
+  margin-top: 0.75rem;
 }
 
-.form-errors:empty {
+.form-errors:empty,
+.status-line:empty {
   display: none;
 }
 
-/* The form's buttons keep their distance from the last input, with or without an error line. */
 .form-errors + .row {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 
 .status-line {
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0;
   font-weight: 600;
-}
-
-.status-line:empty {
-  display: none;
 }
 
 .visually-hidden {
@@ -508,223 +569,438 @@ textarea:focus {
   white-space: nowrap;
 }
 
-/* ---------- check-in: round bar ---------- */
+/* The box is hidden, so its label has to hold its place for the focus ring. */
+#import-file:focus-visible {
+  outline: none;
+}
+
+/* A panel sliding in starts 16px to the side. Clip that, so the page never
+   shows a sideways scrollbar for a moment. (clip where supported, else hidden) */
+main {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* ---------- check-in: the street ---------- */
+
+.street {
+  --focus: var(--lit-safe);
+  margin-top: -1px; /* covers the hairline some screens show between two blocks */
+  padding: 0.75rem 0 0;
+  background: var(--header);
+  color: var(--header-text);
+}
+
+.street-words {
+  padding: 0 var(--edge);
+}
+
+.headline {
+  font-size: 2.125rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  max-width: 16em;
+  text-wrap: balance;
+}
 
 .round-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-bottom: 1rem;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
 }
 
 .round-info {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.95rem;
+  color: var(--header-soft);
 }
 
-/* ---------- check-in: the tally strip ----------
-   One strip split into five readings, like a weather-station readout.
-   Each reading has a colored top rule, a big serif number and a short label. */
+.on-dusk {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--header-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* Before a round, starting one is the only thing to do here, so it is the biggest thing. */
+.on-dusk.is-main {
+  flex: 1 0 100%;
+  min-height: 3.25rem;
+  margin-top: 0.5rem;
+  background: var(--cap);
+  color: var(--wall);
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+/* Each row of houses stands on its own strip of snow, with the names written in it.
+   Every house draws the strip far past both sides, so a short row still has a full street. */
+.houses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  margin-top: 1.25rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--header);
+}
+
+/* Before anyone is on the list: one row of dark houses, cut off at the end of the street. */
+.houses.is-empty {
+  grid-template-rows: auto;
+  grid-auto-rows: 0;
+}
+
+.house-spot::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -100vw;
+  right: -100vw;
+  bottom: 0;
+  height: 2.125rem;
+  background: var(--frost);
+  border-top: 4px solid var(--cap);
+}
+
+.house-spot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.house {
+  display: block;
+  width: 100%;
+  max-width: 4.5rem;
+  margin: 0 auto;
+  padding: 0 1px;
+}
+
+.house-initials,
+.house-name {
+  height: 2.125rem;
+  padding-top: 0.5625rem;
+  font-family: var(--sign);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.house-name {
+  display: none;
+}
+
+.is-empty .house {
+  margin-bottom: 2.125rem;
+}
+
+.house-spot.is-open .house-initials,
+.house-spot.is-open .house-name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+
+button.house-spot:focus-visible {
+  outline-offset: -3px;
+}
+
+.wall {
+  fill: var(--wall);
+}
+
+.vent {
+  fill: var(--header);
+  opacity: 0.5;
+}
+
+.cap {
+  fill: none;
+  stroke: var(--cap);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.house.mark-unchecked {
+  --glass: var(--lit-unchecked);
+  --mark-sign: var(--lit-pane);
+}
+.house.mark-safe {
+  --glass: var(--lit-safe);
+  --mark-sign: var(--lit-sign);
+}
+.house.mark-help {
+  --glass: var(--lit-help);
+  --mark-sign: var(--lit-sign);
+}
+.house.mark-noanswer {
+  --glass: var(--lit-noanswer);
+  --mark-sign: var(--lit-sign);
+}
+.house.mark-supplies {
+  --glass: var(--lit-supplies);
+  --mark-sign: var(--lit-sign);
+}
+
+/* ---------- check-in: the counts, which are also the key to the windows ---------- */
 
 .counters {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: var(--snow);
-  border: 1px solid var(--sleet);
-  border-radius: var(--radius-surface);
-  overflow: hidden;
-  margin-bottom: 0.5rem;
+  gap: 0.5rem 0.25rem;
+  position: relative;
+  margin-top: -1px; /* covers a hairline, like the street does */
+  padding: 0.75rem var(--edge) 0;
+  background: var(--frost);
 }
 
 .counter {
-  padding: 0.5rem 0.25rem;
-  text-align: center;
-  border-top: 5px solid;
-  border-left: 1px solid var(--sleet);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  align-content: start;
+  gap: 0.25rem 0.375rem;
 }
 
-.counter:first-child {
-  border-left: 0;
+.counter .mark {
+  width: 1.375rem;
 }
 
 .counter-number {
-  display: block;
-  font-family: var(--serif);
-  font-size: 1.9rem;
+  font-family: var(--sign);
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .counter-label {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.72rem;
-  font-weight: 600;
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
   line-height: 1.15;
   color: var(--ink-soft);
-  /* Large text on a 320px phone: break a long word rather than spill out. */
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  overflow-wrap: anywhere;
 }
 
-.counter.status-help {
-  border-top-color: var(--help);
-  color: var(--help);
+/* ---------- check-in: what just happened, and Undo ----------
+   It sticks to the top, because the list moves on to the next person. */
+
+.status-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: 0 var(--edge);
+  background: var(--frost);
 }
-.counter.status-noanswer {
-  border-top-color: var(--noanswer);
-  color: var(--noanswer);
+
+/* Nothing has happened yet: leave a small gap, not an empty bar. */
+.status-bar:has(.board-status:empty) {
+  position: static;
+  min-height: 1.25rem;
 }
-.counter.status-supplies {
-  border-top-color: var(--supplies);
-  color: var(--supplies);
-}
-.counter.status-unchecked {
-  border-top-color: var(--unchecked);
-  color: var(--unchecked);
-}
-.counter.status-safe {
-  border-top-color: var(--safe);
-  color: var(--safe);
+
+.status-bar .link-button {
+  margin-right: -0.5rem;
 }
 
 .board-status {
-  margin: 0 0 0.75rem;
-  font-size: 0.9rem;
   color: var(--ink-soft);
-  min-height: 1.5em; /* one line (the line-height), so the board doesn't jump when a message appears */
 }
 
-/* ---------- check-in: cards ---------- */
+/* ---------- check-in: the list ---------- */
 
 .board {
-  display: grid;
-  gap: 0.75rem;
+  padding: 0 var(--edge);
+}
+
+.group-title {
+  margin: 1.25rem 0 0.375rem;
+  font-size: 1.0625rem;
+  color: var(--ink-soft);
+}
+
+.group-title:first-child {
+  margin-top: 0;
 }
 
 .empty {
-  background: var(--snow);
-  border: 1.5px dashed var(--field-line);
-  border-radius: var(--radius-surface);
-  padding: 1rem;
-  margin: 0;
-  color: var(--ink-soft);
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+  font-size: 1.0625rem;
 }
 
-/* Each person: a sheet with a thick status rail down the left edge. */
+/* Closed: window | words | Call. The whole row opens it (see .row-toggle::after). */
 .card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--sleet);
+  scroll-margin: 3.5rem 0 calc(var(--tabs-height) + 1rem);
+}
+
+.card .mark {
+  margin-top: 0.125rem;
+}
+
+.card > .banner-911,
+.card-body {
+  grid-column: 1 / -1;
+}
+
+.row-toggle {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 1.3125rem/1.15 var(--sign);
+  text-align: left;
+  overflow-wrap: anywhere; /* a very long last name breaks instead of leaving the card */
+}
+
+.row-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row-toggle:focus-visible {
+  outline: none;
+}
+
+.row-toggle:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: 0.5rem;
+}
+
+.needs {
+  margin-top: 0.125rem;
+}
+
+.checked-at {
+  margin-top: 0.125rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* "Not checked yet" only repeats the title above the row. */
+.never-checked .checked-at {
+  display: none;
+}
+
+.overdue-note {
+  margin-top: 0.125rem;
+  color: var(--noanswer);
+  font-weight: 700;
+}
+
+.call-link {
+  position: relative; /* above the row's own tap area */
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--action);
+  border-radius: 0.375rem;
+  color: var(--action);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.call-number {
+  display: none;
+}
+
+/* Open: the row becomes a white sheet, and Call grows to full width with the number. */
+.card.is-open {
+  margin: 0 calc(0.75rem - var(--edge));
+  padding: 1rem calc(var(--edge) - 0.75rem + 0.5rem);
   background: var(--snow);
   border: 1px solid var(--sleet);
-  border-left: 0.5rem solid var(--unchecked);
-  border-radius: var(--radius-surface);
-  padding: 1rem;
+  border-radius: 0.625rem;
 }
 
-.card.status-help {
-  border-left-color: var(--help);
+.card.is-open + .card {
+  border-top: 0;
 }
-.card.status-noanswer {
-  border-left-color: var(--noanswer);
+
+.card.is-open .call-link {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 3.25rem;
+  margin-top: 0.875rem;
+  background: var(--action);
+  color: var(--on-action);
+  font-size: 1.125rem;
 }
-.card.status-supplies {
-  border-left-color: var(--supplies);
+
+.card.is-open .call-number {
+  display: inline;
+  white-space: pre;
 }
-.card.status-safe {
-  border-left-color: var(--safe);
+
+.card.overdue {
+  background: var(--noanswer-bg);
+  border: 1px solid var(--noanswer);
+  border-radius: 0.625rem;
+  margin: 0 calc(0.75rem - var(--edge));
+  padding: 0.75rem calc(var(--edge) - 0.75rem + 0.5rem);
 }
 
 .banner-911 {
-  margin: 0 0 0.75rem;
+  margin-top: 0.75rem;
   padding: 0.5rem 0.75rem;
   background: var(--alarm);
   color: var(--on-alarm);
   font-weight: 700;
-  border-radius: var(--radius-control);
+  text-wrap: balance;
+  border-radius: 0.375rem;
 }
 
-.card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 0.5rem;
+.card-body {
+  position: relative; /* above the row's own tap area */
+  z-index: 1;
 }
 
-.card h3 {
-  font-size: 1.45rem;
-}
-
-.badge {
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
-  background: var(--unchecked-bg);
-  color: var(--unchecked);
-  white-space: nowrap;
-}
-
-.status-help .badge {
-  background: var(--help-bg);
-  color: var(--help);
-}
-.status-noanswer .badge {
-  background: var(--noanswer-bg);
-  color: var(--noanswer);
-}
-.status-supplies .badge {
-  background: var(--supplies-bg);
-  color: var(--supplies);
-}
-.status-safe .badge {
-  background: var(--safe-bg);
-  color: var(--safe);
-}
-
-/* The call button: solid and high-contrast, the first thing a thumb finds on the card.
-   It swaps the text and card colors, so it is dark on light and light on dark. */
-.call-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  margin: 0.75rem 0 0.25rem;
-  padding: 0.25rem 1rem;
-  background: var(--ink);
-  color: var(--snow);
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: var(--radius-control);
-  font-variant-numeric: tabular-nums;
-}
-
-/* On a phone each label sits above its value; on wider screens they sit side by side. */
 .details {
-  margin: 0.5rem 0 0;
+  margin: 1rem 0 0;
 }
 
 .details dt {
-  font-size: 0.85rem;
-  font-weight: 600;
   color: var(--ink-soft);
-  margin: 0.5rem 0 0;
-}
-
-.details dt:first-child {
-  margin-top: 0;
+  font-size: 0.9375rem;
 }
 
 .details dd {
-  margin: 0;
+  margin: 0 0 0.5rem;
 }
 
-.checked-at {
-  margin: 0.5rem 0;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
+.ask {
+  margin: 1rem 0 0.5rem;
+  font-weight: 600;
 }
 
 .status-buttons {
@@ -734,71 +1010,92 @@ textarea:focus {
 }
 
 .status-btn {
-  font-size: 0.95rem;
-  padding: 0.25rem 0.5rem;
-  border-width: 1.5px;
+  justify-content: flex-start;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
 }
 
-.status-btn.btn-safe {
-  border-color: var(--safe);
-  color: var(--safe);
-}
-.status-btn.btn-supplies {
-  border-color: var(--supplies);
-  color: var(--supplies);
-}
-.status-btn.btn-help {
-  border-color: var(--help);
-  color: var(--help);
-}
-.status-btn.btn-noanswer {
-  border-color: var(--noanswer);
-  color: var(--noanswer);
-}
-
-/* The chosen status is filled in, and its label gets a check mark, so it is not shown by color alone. */
+/* The chosen one is filled with its color, and its window swaps colors so it still shows. */
 .status-btn[aria-pressed="true"] {
   color: var(--on-status);
+  border-color: transparent;
 }
-.status-btn[aria-pressed="true"]::before {
-  content: "\2713\00a0"; /* check mark and a space */
+.status-btn[aria-pressed="true"] .mark {
+  --glass: var(--on-status);
 }
-.status-btn.btn-safe[aria-pressed="true"] {
+.btn-safe[aria-pressed="true"] {
   background: var(--safe);
+  color: var(--on-safe);
 }
-.status-btn.btn-supplies[aria-pressed="true"] {
+.btn-safe[aria-pressed="true"] .mark {
+  --glass: var(--on-safe);
+  --mark-sign: var(--safe);
+}
+.btn-supplies[aria-pressed="true"] {
   background: var(--supplies);
 }
-.status-btn.btn-help[aria-pressed="true"] {
+.btn-supplies[aria-pressed="true"] .mark {
+  --mark-sign: var(--supplies);
+}
+.btn-help[aria-pressed="true"] {
   background: var(--help);
 }
-.status-btn.btn-noanswer[aria-pressed="true"] {
+.btn-help[aria-pressed="true"] .mark {
+  --mark-sign: var(--help);
+}
+.btn-noanswer[aria-pressed="true"] {
   background: var(--noanswer);
 }
-
-/* No answer for more than 30 minutes: a heavier outline and a warning line. */
-.card.overdue {
-  border: 2px solid var(--noanswer);
-  border-left-width: 0.5rem;
-  background: var(--noanswer-bg);
+.btn-noanswer[aria-pressed="true"] .mark {
+  --mark-sign: var(--noanswer);
 }
 
-.overdue-note {
-  margin: 0.5rem 0 0;
-  font-weight: 700;
-  color: var(--noanswer);
+/* ---------- People, Handoff, Winter prep ----------
+   Plain sections with a heading: no boxes. On a wide screen the heading moves to the left. */
+
+.sheet {
+  padding: 1.5rem var(--edge) 0;
 }
 
-.notes-label {
-  font-size: 0.9rem;
+.panel + .panel {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--sleet);
 }
 
-/* ---------- people list ---------- */
+.panel h2 {
+  font-size: 1.625rem;
+  margin-bottom: 0.5rem;
+}
 
-.people-list {
+.panel-body {
+  max-width: 34rem;
+}
+
+.panel-body > label:first-child {
+  margin-top: 0;
+}
+
+.hint {
+  color: var(--ink-soft);
+  margin-bottom: 1rem;
+}
+
+.summary-text {
+  margin-bottom: 0.75rem;
+}
+
+.people-list,
+.link-list {
   list-style: none;
-  margin: 0.75rem 0 0;
+  margin: 0 0 1.25rem;
   padding: 0;
+}
+
+.people-list:empty {
+  display: none;
 }
 
 .people-list li {
@@ -807,61 +1104,43 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--sleet);
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--sleet);
 }
 
 .person-info strong {
   display: block;
-  font-family: var(--serif);
-  font-size: 1.1rem;
+  font-family: var(--sign);
+  font-size: 1.1875rem;
+  line-height: 1.2;
 }
 
 .person-info span {
   color: var(--ink-soft);
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- handoff ---------- */
-
-.summary-text {
-  margin-bottom: 0.5rem;
-  resize: vertical;
-}
-
-/* ---------- winter prep ---------- */
-
-.link-list {
-  margin: 0 0 0.5rem;
-  padding-left: 0;
-  list-style: none;
 }
 
 .link-list li {
   padding: 0.75rem 0;
-  border-top: 1px solid var(--sleet);
-}
-
-.link-list li:first-child {
-  border-top: 0;
-  padding-top: 0;
+  border-bottom: 1px solid var(--sleet);
 }
 
 .link-list a {
-  font-family: var(--serif);
-  font-size: 1.1rem;
-  font-weight: 700;
   color: var(--ink);
-  text-decoration-color: var(--lantern);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  font-family: var(--sign);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
 }
 
 .link-list span {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.9rem;
+}
+
+.privacy {
+  padding: 2rem var(--edge) 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
 /* ---------- print sheet (hidden on screen) ---------- */
@@ -873,42 +1152,142 @@ textarea:focus {
 /* ---------- wider screens ---------- */
 
 @media (min-width: 40rem) {
+  :root {
+    --edge: max(1.5rem, calc((100vw - 62rem) / 2)); /* content is at most 62rem wide, centered */
+  }
+  body {
+    padding-bottom: 0;
+  }
+
+  /* The tabs join the title on one line. */
   .app-header {
-    padding: 1.5rem 1.5rem 1.25rem;
+    align-items: center;
   }
-  .app-header h1 {
-    font-size: 2.6rem;
+  .tabs {
+    position: relative;
+    display: flex;
+    margin-right: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    --focus: var(--lit-safe);
   }
-  /* The controls join the title row, on the right. If Larger text makes the row
-     too full, they wrap underneath and start on the left edge. */
-  .header-controls {
-    flex-basis: auto;
+  .tab {
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    color: var(--header-soft);
+    font-size: 1rem;
+  }
+  .tab[aria-current="true"] {
+    color: var(--header-text);
+  }
+  .tab-indicator {
+    top: auto;
+    bottom: 0;
+    height: 3px;
+    background: var(--header-text);
+  }
+
+  .headline {
+    font-size: 2.75rem;
+  }
+  .on-dusk.is-main {
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding: 0 1.5rem;
+  }
+  .round-bar {
+    justify-content: flex-start;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+  .houses {
+    grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
+    padding: 0 var(--edge);
+  }
+  .house {
+    max-width: 5.25rem;
+  }
+  .house-initials {
+    display: none;
+  }
+  .house-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .counters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+  }
+  .counter {
+    grid-template-columns: auto auto auto;
   }
   .counter-label {
-    font-size: 0.85rem;
+    grid-column: auto;
+    font-size: 1rem;
   }
-  .counter-number {
-    font-size: 2.3rem;
+
+  .card {
+    scroll-margin-bottom: 1rem;
   }
-  .status-buttons {
-    grid-template-columns: repeat(4, 1fr);
+  .card.is-open,
+  .card.overdue {
+    margin: 0 -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .card.is-open .call-link {
+    grid-column: auto;
+    grid-row: auto;
+    margin-top: 0;
+    padding: 0.25rem 1.25rem;
   }
   .details {
     display: grid;
     grid-template-columns: max-content 1fr;
     gap: 0.25rem 1rem;
   }
-  .details dt {
+  .details dd {
     margin: 0;
   }
-  main {
-    padding: 1.25rem 1.5rem 2.5rem;
+  .status-buttons {
+    grid-template-columns: repeat(4, auto);
+  }
+  .tab[data-tab="checkin"] {
+    padding: 0 0.875rem;
+  }
+  .sheet {
+    padding-top: 2.5rem;
   }
 }
 
+/* Wide: headings in a left column, what they are about on the right. */
 @media (min-width: 60rem) {
   .board {
-    grid-template-columns: 1fr 1fr;
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+  .group-title {
+    grid-column: 1;
+    margin: 0;
+    padding-top: 1rem;
+  }
+  .card,
+  .empty {
+    grid-column: 2;
+  }
+  .empty {
+    grid-column: 1 / -1;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    column-gap: 2rem;
   }
 }
 
@@ -942,8 +1321,8 @@ textarea:focus {
 
   .app-header,
   .notice,
-  .tabs,
-  main {
+  main,
+  .privacy {
     display: none !important;
   }
 

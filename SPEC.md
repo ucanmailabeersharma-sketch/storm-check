@@ -28,7 +28,7 @@ Who it is for: volunteers of Forsyth Connect, a student club and nonprofit that 
 
 ## Must have
 
-1. **People list.** Add, edit and delete a person with name, phone, an address note, special needs (for example medication, mobility, oxygen) and an emergency contact. A "Load demo data" button fills in 6–8 made-up people with 555-01xx phone numbers.
+1. **People list.** Add, edit and delete a person with name, phone, an address note, special needs (for example medication, mobility, oxygen) and an emergency contact. A "Load demo list" button fills in 6–8 made-up people with 555-01xx phone numbers.
 2. **Check-in round.**
    - "Start check-in round" records the time.
    - Each person card has status buttons: Safe / Needs supplies / Needs help now / No answer, plus a notes field, and shows when it was last checked.
@@ -59,6 +59,8 @@ Who it is for: volunteers of Forsyth Connect, a student club and nonprofit that 
 
 - **Plain HTML, CSS and JavaScript.** No build step, no CDN, no external fonts, so it works offline and on GitHub Pages.
 - **Pure functions for the logic** (priority sort, counters, summary text, export/import checks) in `logic.js`, tested with Node in `tests/test.js`.
+- **The street (2026-12-17).** Each person is a house whose window shows their status; yellow only ever means safe. It replaced a strip of five counters. The counts are still there, as the key to the windows.
+- **One row open at a time (2026-12-17).** Marking someone opens the next unchecked person. Undo puts back the last tap.
 - **A new round does not erase anything.** Starting a round only records the time. Anyone last checked before that time counts as "Not yet checked" this round, and their card still shows the previous result.
 - **The summary has counts only, no names,** so seniors' names are not pasted into a group chat.
 - **Import is all-or-nothing.** A file with any bad entry is rejected with a message saying which entry, and the current list is left alone.

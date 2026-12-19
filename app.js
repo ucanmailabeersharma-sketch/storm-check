@@ -20,11 +20,18 @@ const PANEL_SLIDE_PX = 16; // how far it slides
 const FLIP_MS = 300; // cards gliding to their new places after a status tap
 const FLASH_MS = 600; // the tapped card's status-color flash fading out
 const TICK_MS = 200; // a tally number's small "tick" when it changes
+const WINDOW_MS = 500; // a window on the street changing, for example lighting up
+
+const HOUSE_SHAPES = 4; // house-1 to house-4 are drawn in index.html
+const EMPTY_STREET = 12; // dark houses shown before anyone is on the list; only the first row shows
 
 let state = { roundStartedAt: null, people: [] };
 let editingId = null; // id of the person being edited, or null when adding
 let themeChoice = "auto"; // "auto", "light" or "dark"
 let shownCounts = null; // the tally numbers on screen, to spot which ones change
+let shownWindows = null; // id -> status drawn on the street, to spot which windows change
+let openId = null; // id of the person whose row is open, or null when all are closed
+let undoStep = null; // what to put back if the volunteer taps Undo: { person, openId }
 
 // ---------- small helpers ----------
 
@@ -45,6 +52,43 @@ function el(tag, attrs, children) {
     if (child) node.append(child);
   }
   return node;
+}
+
+// Puts drawings from index.html together into one picture. Each part is
+// [symbol id, x, y, width, height]; leave the numbers out to fill the picture.
+// The pictures are hidden from screen readers: the words beside them say the same thing.
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function drawing(className, viewBox, parts) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", className);
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("aria-hidden", "true");
+  for (const [symbol, x, y, width, height] of parts) {
+    const use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", "#" + symbol);
+    if (width) {
+      use.setAttribute("x", x);
+      use.setAttribute("y", y);
+      use.setAttribute("width", width);
+      use.setAttribute("height", height);
+    }
+    svg.append(use);
+  }
+  return svg;
+}
+
+function windowMark(status) {
+  return drawing("mark mark-" + status, "0 0 22 18", [["window-" + status]]);
+}
+
+// The first person gets house 1, the second house 2 and so on, round and round.
+// So everyone keeps the same house while the windows change.
+function houseDrawing(index, status) {
+  return drawing("house mark-" + status, "0 0 48 58", [
+    ["house-" + ((index % HOUSE_SHAPES) + 1)],
+    ["window-" + status, 13, 34, 22, 18],
+  ]);
 }
 
 function showNotice(text) {
@@ -127,7 +171,9 @@ function saveState() {
 // ---------- drawing the page ----------
 
 function render() {
+  renderHeadline();
   renderRoundInfo();
+  renderStreet();
   renderCounters();
   renderBoard();
   renderPeopleList();
@@ -135,17 +181,70 @@ function render() {
   renderPrintSheet();
 }
 
+function renderHeadline() {
+  $("headline").textContent = boardHeadline(state.people, state.roundStartedAt);
+}
+
 function renderRoundInfo() {
   const counts = countStatuses(state.people, state.roundStartedAt);
   const checked = counts.total - counts.unchecked;
+  $("round-bar").hidden = counts.total === 0; // nothing to start yet
+  $("counters").hidden = counts.total === 0;
+  $("status-bar").hidden = counts.total === 0;
   if (!state.roundStartedAt) {
     $("round-info").textContent = "No round started yet.";
     $("start-round").textContent = "Start check-in round";
+    $("start-round").className = "on-dusk is-main";
   } else {
     $("round-info").textContent =
       "Round started " + formatWhen(state.roundStartedAt, new Date()) + ". " + checked + " of " + counts.total + " checked.";
     $("start-round").textContent = "Start new round";
+    $("start-round").className = "on-dusk";
   }
+}
+
+// One house per person, in the order they were added. The windows change; the houses stay put.
+function renderStreet() {
+  const street = $("street");
+  street.replaceChildren();
+  street.className = state.people.length === 0 ? "houses is-empty" : "houses";
+  const before = shownWindows;
+  shownWindows = new Map();
+  if (state.people.length === 0) {
+    for (let i = 0; i < EMPTY_STREET; i++) {
+      street.append(el("span", { className: "house-spot" }, [houseDrawing(i, "unchecked")]));
+    }
+    return;
+  }
+  state.people.forEach((person, index) => {
+    const status = currentStatus(person, state.roundStartedAt);
+    shownWindows.set(person.id, status);
+    const house = houseDrawing(index, status);
+    street.append(
+      el(
+        "button",
+        {
+          type: "button",
+          className: "house-spot" + (person.id === openId ? " is-open" : ""),
+          "data-house": person.id,
+          "aria-label": person.name + ": " + STATUSES[status].label,
+        },
+        [
+          house,
+          el("span", { className: "house-initials", text: initials(person.name) }),
+          el("span", { className: "house-name", text: person.name.split(/\s+/)[0] }),
+        ]
+      )
+    );
+    // Only a window that just changed fades in, never the whole street.
+    if (before && before.has(person.id) && before.get(person.id) !== status) lightWindow(house);
+  });
+}
+
+function lightWindow(house) {
+  const light = house.children[1]; // the window is drawn after the house
+  if (!canAnimate(light)) return;
+  light.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WINDOW_MS, easing: "ease-out" });
 }
 
 function renderCounters() {
@@ -157,7 +256,7 @@ function renderCounters() {
   box.replaceChildren();
   for (const key of COUNT_KEYS) {
     const number = el("span", { className: "counter-number", text: String(counts[key]) });
-    box.append(el("div", { className: "counter status-" + key }, [number, el("span", { className: "counter-label", text: labels[key] })]));
+    box.append(el("div", { className: "counter status-" + key }, [windowMark(key), number, el("span", { className: "counter-label", text: labels[key] })]));
     if (changed.includes(key)) tickNumber(number);
   }
 }
@@ -167,12 +266,24 @@ function renderBoard() {
   board.replaceChildren();
   if (state.people.length === 0) {
     board.append(
-      el("p", { className: "empty", text: "No people yet. Add people on the People tab, or load demo data there." })
+      el("div", { className: "empty" }, [
+        el("p", { text: "No people yet. Add the people you look after. In a storm, call down the list and mark how each one is doing. A window lights up for everyone who is safe." }),
+        el("div", { className: "row" }, [
+          el("button", { type: "button", className: "primary", "data-empty": "add", text: "Add a person" }),
+          el("button", { type: "button", "data-empty": "demo", text: "Try it with a demo list" }),
+        ]),
+      ])
     );
     return;
   }
   const now = new Date();
+  let group = null;
   for (const person of sortByPriority(state.people, state.roundStartedAt)) {
+    const status = currentStatus(person, state.roundStartedAt);
+    if (status !== group) {
+      group = status;
+      board.append(el("h2", { className: "group-title", text: STATUSES[status].label }));
+    }
     board.append(buildCard(person, now));
   }
 }
@@ -182,53 +293,60 @@ function addDetail(list, label, value) {
   list.append(el("dt", { text: label }), el("dd", { text: value }));
 }
 
+// One person. Closed, it is a short row: who, what they need, and Call.
+// Open, it adds the address, the notes box and the four results to tap.
 function buildCard(person, now) {
   const status = currentStatus(person, state.roundStartedAt);
   const overdue = isNoAnswerOverdue(person, state.roundStartedAt, now);
-  const card = el("article", { className: "card status-" + status + (overdue ? " overdue" : ""), "data-id": person.id });
+  const open = person.id === openId;
+  const bodyId = "body-" + person.id;
+  const card = el("article", {
+    className: "card status-" + status + (overdue ? " overdue" : "") + (open ? " is-open" : "") + (person.checkedAt ? "" : " never-checked"),
+    "data-id": person.id,
+  });
 
+  const toggle = el("button", {
+    type: "button",
+    className: "row-toggle",
+    "data-toggle": person.id,
+    "aria-expanded": String(open),
+    "aria-controls": bodyId,
+    text: person.name,
+  });
+  const href = telHref(person.phone);
+  card.append(
+    windowMark(status),
+    el("div", { className: "card-words" }, [
+      el("h3", {}, [toggle]),
+      person.needs ? el("p", { className: "needs", text: person.needs }) : null,
+      overdue
+        ? el("p", { className: "overdue-note", text: "No answer for " + formatDuration(minutesWithoutAnswer(person, state.roundStartedAt, now)) })
+        : null,
+      el("p", { className: "checked-at", text: checkedText(person, state.roundStartedAt, now) }),
+    ])
+  );
+  if (href) {
+    card.append(
+      el("a", { className: "call-link", href: href, "aria-label": "Call " + person.name + ", " + person.phone }, [
+        el("span", { text: "Call" }),
+        el("span", { className: "call-number", text: " " + person.phone }),
+      ])
+    );
+  }
   if (status === "help") {
     card.append(el("p", { className: "banner-911", text: "In a life-threatening emergency, call 911." }));
   }
 
-  card.append(
-    el("div", { className: "card-head" }, [
-      el("h3", { text: person.name }),
-      el("span", { className: "badge", text: STATUSES[status].label }),
-    ])
-  );
-
-  const href = telHref(person.phone);
-  if (href) card.append(el("a", { className: "call-link", href: href, text: "Call " + person.phone }));
-
+  const body = el("div", { className: "card-body", id: bodyId });
+  body.hidden = !open;
   const details = el("dl", { className: "details" });
-  addDetail(details, "Special needs", person.needs);
+  if (!href) addDetail(details, "Phone", person.phone);
   addDetail(details, "Address", person.address);
   addDetail(details, "Emergency contact", person.emergencyContact);
-  if (details.children.length > 0) card.append(details);
-
-  if (overdue) {
-    const minutes = minutesWithoutAnswer(person, state.roundStartedAt, now);
-    card.append(el("p", { className: "overdue-note", text: "No answer for " + formatDuration(minutes) }));
-  }
-  card.append(el("p", { className: "checked-at", text: checkedText(person, state.roundStartedAt, now) }));
-
-  const buttons = el("div", { className: "status-buttons", role: "group", "aria-label": "Status for " + person.name });
-  for (const key of STATUS_BUTTONS) {
-    buttons.append(
-      el("button", {
-        type: "button",
-        className: "status-btn btn-" + key,
-        "data-status": key,
-        "aria-pressed": String(status === key),
-        text: STATUSES[key].label,
-      })
-    );
-  }
-  card.append(buttons);
+  if (details.children.length > 0) body.append(details);
 
   const notesId = "notes-" + person.id;
-  card.append(el("label", { className: "notes-label", for: notesId, text: "Notes" }));
+  body.append(el("label", { className: "notes-label", for: notesId, text: "Notes" }));
   const notes = el("textarea", {
     id: notesId,
     className: "notes",
@@ -237,7 +355,21 @@ function buildCard(person, now) {
     placeholder: "What they said, what they need",
   });
   notes.value = person.notes;
-  card.append(notes);
+  body.append(notes);
+
+  body.append(el("p", { className: "ask", text: "How are they?" }));
+  const buttons = el("div", { className: "status-buttons", role: "group", "aria-label": "Status for " + person.name });
+  for (const key of STATUS_BUTTONS) {
+    buttons.append(
+      el(
+        "button",
+        { type: "button", className: "status-btn btn-" + key, "data-status": key, "aria-pressed": String(status === key) },
+        [windowMark(key), el("span", { text: STATUSES[key].label })]
+      )
+    );
+  }
+  body.append(buttons);
+  card.append(body);
   return card;
 }
 
@@ -301,23 +433,25 @@ function renderPrintSheet() {
 
 function showTab(name) {
   const tabs = Array.from(document.querySelectorAll("[data-tab]"));
-  const from = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const from = tabs.findIndex((tab) => tab.getAttribute("aria-current") === "true");
   const to = tabs.findIndex((tab) => tab.dataset.tab === name);
   for (const tab of tabs) {
     const selected = tab.dataset.tab === name;
-    tab.setAttribute("aria-selected", String(selected));
+    tab.setAttribute("aria-current", String(selected));
     $("tab-" + tab.dataset.tab).hidden = !selected;
   }
   placeTabIndicator(true);
+  // The tab bar is always in reach, so a new tab has to start at its own top.
+  if (from !== to && typeof window.scrollTo === "function") window.scrollTo(0, 0);
   slidePanelIn($("tab-" + name), slideOffset(from, to, PANEL_SLIDE_PX));
 }
 
-// Moves the amber bar under the chosen tab. With animate = true, CSS slides it
+// Moves the bar to the chosen tab. With animate = true, CSS slides it
 // there (250 ms). Otherwise it jumps: on page load, on resize, when Larger text
 // changes the tab widths, and when the phone asks for less motion.
 function placeTabIndicator(animate) {
   const bar = $("tab-indicator");
-  const tab = document.querySelectorAll('[data-tab][aria-selected="true"]')[0];
+  const tab = document.querySelectorAll('[data-tab][aria-current="true"]')[0];
   // The pretend browser in the tests has no layout, so there is nothing to measure.
   if (!bar || !tab || !bar.style || typeof tab.offsetWidth !== "number") return;
   bar.classList.toggle("is-instant", !animate || !motionAllowed());
@@ -390,24 +524,90 @@ function startRound() {
     return;
   }
   state.roundStartedAt = new Date().toISOString();
+  openId = nextToCheck(state.people, state.roundStartedAt); // open the first person to call
+  forgetUndo();
   saveState();
   $("board-status").textContent = "New round started at " + formatTime(new Date()) + ".";
   render();
+  if (openId) goToRow(openId); // bring their buttons on screen
 }
 
 function onBoardClick(event) {
+  const empty = event.target.closest("button[data-empty]");
+  if (empty) {
+    if (empty.dataset.empty === "demo") loadDemo();
+    else {
+      showTab("people");
+      formField("name").focus();
+    }
+    return;
+  }
+  const toggle = event.target.closest("button[data-toggle]");
+  if (toggle) {
+    openPerson(openId === toggle.dataset.toggle ? null : toggle.dataset.toggle, toggle.dataset.toggle);
+    return;
+  }
   const button = event.target.closest("button[data-status]");
-  if (!button) return;
-  const card = button.closest(".card");
-  const person = findPerson(card.dataset.id);
+  if (button) markPerson(button.closest(".card").dataset.id, button.dataset.status);
+}
+
+function onStreetClick(event) {
+  const house = event.target.closest("button[data-house]");
+  if (house) openPerson(house.dataset.house, house.dataset.house);
+}
+
+// Opens one row (id, or null to close them all), then puts the keyboard on focusId's row.
+function openPerson(id, focusId) {
+  openId = id;
+  render();
+  goToRow(focusId);
+}
+
+// The board is rebuilt on every change, so the button that was tapped is gone.
+// Put the keyboard focus on a person's row, and bring the row on screen.
+function goToRow(id) {
+  const toggle = $("board").querySelector('[data-toggle="' + id + '"]');
+  if (!toggle) return;
+  toggle.focus({ preventScroll: true });
+  toggle.closest(".card").scrollIntoView({ block: "nearest" });
+}
+
+// Saves a status, then moves on to the next person to call. Someone who needs
+// help stays open, so their address and emergency contact are still on screen.
+function markPerson(id, status) {
+  const person = findPerson(id);
   if (!person) return;
   const firstPlaces = measureCards(); // null when there will be no animation
-  updatePerson(person.id, (p) => applyStatus(p, button.dataset.status, new Date()));
+  undoStep = { person: person, openId: openId };
+  updatePerson(id, (p) => applyStatus(p, status, new Date()));
+  openId = status === "help" ? id : nextToCheck(state.people, state.roundStartedAt);
   saveState();
-  // The card may jump to a new place, so say what changed.
-  $("board-status").textContent = person.name + ": " + STATUSES[button.dataset.status].label + " (" + formatTime(new Date()) + ")";
+  // The row moves to a new place, so say what changed.
+  $("board-status").textContent = person.name + ": " + STATUSES[status].label + " (" + formatTime(new Date()) + ")";
+  $("undo").hidden = false;
   render();
-  if (firstPlaces) playFlip(firstPlaces, person.id, button.dataset.status);
+  goToRow(openId || id);
+  if (firstPlaces) playFlip(firstPlaces, id, status);
+}
+
+// Puts back the status from before the last tap. Notes typed since then are kept.
+function undoLast() {
+  if (!undoStep || !findPerson(undoStep.person.id)) return forgetUndo();
+  const old = undoStep.person;
+  updatePerson(old.id, (p) =>
+    Object.assign({}, p, { status: old.status, checkedAt: old.checkedAt, noAnswerSince: old.noAnswerSince })
+  );
+  openId = old.id;
+  forgetUndo();
+  saveState();
+  $("board-status").textContent = old.name + ": put back.";
+  render();
+  goToRow(old.id);
+}
+
+function forgetUndo() {
+  undoStep = null;
+  $("undo").hidden = true;
 }
 
 function onBoardInput(event) {
@@ -477,6 +677,7 @@ function onPeopleListClick(event) {
   } else if (button.dataset.action === "delete") {
     if (!confirm("Delete " + person.name + " from the list? This can't be undone.")) return;
     state.people = state.people.filter((p) => p.id !== person.id);
+    if (undoStep && undoStep.person.id === person.id) forgetUndo();
     if (editingId === person.id) stopEditing();
     saveState();
     $("people-status").textContent = "Deleted " + person.name + ".";
@@ -485,10 +686,13 @@ function onPeopleListClick(event) {
 }
 
 function loadDemo() {
-  if (state.people.length > 0 && !confirm("Replace the current list of " + plural(state.people.length, "person", "people") + " with demo data?")) {
+  if (state.people.length > 0 && !confirm("Replace the current list of " + plural(state.people.length, "person", "people") + " with the demo list?")) {
     return;
   }
   state = { roundStartedAt: null, people: demoPeople() };
+  openId = null;
+  forgetUndo();
+  $("board-status").textContent = "";
   stopEditing();
   saveState();
   $("people-status").textContent = "Loaded " + state.people.length + " made-up people. Open the Check-in tab to start.";
@@ -555,6 +759,9 @@ function importFile(event) {
       return;
     }
     state = result.state;
+    openId = state.roundStartedAt ? nextToCheck(state.people, state.roundStartedAt) : null;
+    forgetUndo();
+    $("board-status").textContent = "";
     stopEditing();
     saveState();
     status.textContent = "Imported " + plural(incoming, "person", "people") + ".";
@@ -659,7 +866,11 @@ function setupTheme() {
 function refreshClock() {
   const active = document.activeElement;
   if (active && active.matches && active.matches("textarea[data-notes-for]")) return;
+  const card = active && active.closest ? active.closest(".card") : null;
   render();
+  // The redraw replaced the button the keyboard was on, so go back to that person's row.
+  const toggle = card && $("board").querySelector('[data-toggle="' + card.dataset.id + '"]');
+  if (toggle) toggle.focus({ preventScroll: true });
 }
 
 // ---------- offline status ----------
@@ -696,8 +907,23 @@ function setupOffline() {
 
 // ---------- start ----------
 
+// The Display menu closes when you tap somewhere else or press Escape.
+function setupDisplayMenu() {
+  const menu = $("display-menu");
+  window.addEventListener("click", (event) => {
+    if (event && menu.open && !event.target.closest("#display-menu")) menu.open = false;
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+}
+
 function start() {
   loadState();
+  if (state.roundStartedAt) openId = nextToCheck(state.people, state.roundStartedAt);
+  setupDisplayMenu();
   setupTheme();
   setLargeText(loadLargeText());
   $("large-text").addEventListener("click", () =>
@@ -707,7 +933,7 @@ function start() {
   for (const tab of document.querySelectorAll("[data-tab]")) {
     tab.addEventListener("click", () => showTab(tab.dataset.tab));
   }
-  // Keep the amber tab bar under the chosen tab when the layout changes.
+  // Keep the bar on the chosen tab when the layout changes.
   window.addEventListener("resize", () => placeTabIndicator(false));
   $("tab-strip").addEventListener("scroll", () => placeTabIndicator(false), { passive: true });
   placeTabIndicator(false);
@@ -718,6 +944,8 @@ function start() {
   $("start-round").addEventListener("click", startRound);
   $("board").addEventListener("click", onBoardClick);
   $("board").addEventListener("input", onBoardInput);
+  $("street").addEventListener("click", onStreetClick);
+  $("undo").addEventListener("click", undoLast);
 
   $("person-form").addEventListener("submit", onFormSubmit);
   $("form-cancel").addEventListener("click", stopEditing);

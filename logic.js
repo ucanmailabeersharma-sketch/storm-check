@@ -298,6 +298,51 @@ function demoPeople() {
   });
 }
 
+// ---------- the street and the list ----------
+
+// The next person to call: the first one not yet checked this round, A to Z.
+// Returns their id, or null when everyone has been checked.
+function nextToCheck(people, roundStartedAt) {
+  const next = sortByPriority(people, roundStartedAt).find(function (p) {
+    return currentStatus(p, roundStartedAt) === "unchecked";
+  });
+  return next ? next.id : null;
+}
+
+// The big line above the street: the one thing a volunteer should know right now.
+// It goes in the same order as the list: help first, then who is left, then who is quiet.
+function boardHeadline(people, roundStartedAt) {
+  if (people.length === 0) return "Check on every senior when the power goes out.";
+  const counts = countStatuses(people, roundStartedAt);
+  const say = function (status, one, many) {
+    if (counts[status] > 1) return counts[status] + " people " + many;
+    const person = people.find(function (p) {
+      return currentStatus(p, roundStartedAt) === status;
+    });
+    return person.name + " " + one;
+  };
+  if (counts.help > 0) return say("help", "needs help now", "need help now");
+  if (counts.unchecked > 0) {
+    const started = counts.unchecked < counts.total;
+    return counts.unchecked + (counts.unchecked === 1 ? " person " : " people ") + (started ? "left to check" : "to check on");
+  }
+  if (counts.noanswer > 0) return say("noanswer", "hasn't answered", "haven't answered");
+  if (counts.supplies > 0) return say("supplies", "needs supplies", "need supplies");
+  return "Everyone is safe";
+}
+
+// "Margaret Hollis" -> "MH", "Cher" -> "C". Shown under each house on a phone.
+function initials(name) {
+  const words = cleanText(name).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  const letters = [words[0]].concat(words.length > 1 ? [words[words.length - 1]] : []);
+  return letters
+    .map(function (word) {
+      return Array.from(word)[0].toUpperCase();
+    })
+    .join("");
+}
+
 // ---------- display: theme and motion ----------
 // These decide how the page looks and moves. app.js does the actual drawing.
 
@@ -305,7 +350,7 @@ function demoPeople() {
 const THEMES = ["auto", "light", "dark"];
 
 // The browser bar color for each theme. It matches the header (--header in styles.css).
-const THEME_COLORS = { light: "#172433", dark: "#0a1118" };
+const THEME_COLORS = { light: "#27476a", dark: "#1a314b" };
 
 // Anything saved that isn't a known theme (missing, old, or edited by hand) means Auto.
 function normalizeTheme(value) {
@@ -374,6 +419,9 @@ if (typeof module !== "undefined" && module.exports) {
     STATUS_BUTTONS,
     currentStatus,
     sortByPriority,
+    nextToCheck,
+    boardHeadline,
+    initials,
     countStatuses,
     applyStatus,
     NO_ANSWER_ALERT_MINUTES,
